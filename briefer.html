@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Briefer · AL Project System</title>
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --muted:#6b6b6b;
+    --line:#e5e5e5;
+    --bg:#fafafa;
+    --green:#1a7a3e;
+    --green-bg:#e8f5ec;
+    --blue:#1c6aa3;
+    --blue-bg:#e4f0f9;
+    --amber:#b8730d;
+    --amber-bg:#fdf2e0;
+    --red:#b02a37;
+    --red-bg:#fbeaec;
+    --purple:#6f3da6;
+    --purple-bg:#f1ecf7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;}
+
+  .site-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;}
+  .site-nav{max-width:1400px;margin:0 auto;padding:14px 40px;display:flex;align-items:center;gap:32px;}
+  .brand-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);}
+  .brand-link svg{width:32px;height:32px;}
+  .brand-text{font-weight:600;font-size:14px;letter-spacing:0.02em;line-height:1.15;}
+  .brand-text span{display:block;color:var(--muted);font-weight:400;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;margin-top:1px;}
+  .main-nav{flex:1;display:flex;gap:4px;margin-left:16px;}
+  .main-nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:6px;}
+  .main-nav a:hover{color:var(--ink);background:#f5f5f5;}
+  .main-nav a.active{color:var(--ink);background:#f0f0f0;}
+  .user-avatar{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;}
+
+  main{max-width:1100px;margin:0 auto;padding:32px 40px;}
+
+  .page-title{font-size:30px;font-weight:600;letter-spacing:-0.02em;margin-bottom:6px;}
+  .page-sub{color:var(--muted);font-size:15px;margin-bottom:28px;}
+
+  /* Two column */
+  .layout{display:grid;grid-template-columns:280px 1fr;gap:24px;}
+
+  /* Sidebar */
+  .sidebar{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px;height:fit-content;position:sticky;top:80px;}
+  .side-head{padding:10px 14px 6px;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:600;}
+  .proj-pick{display:block;padding:10px 14px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:13px;border:none;background:none;width:100%;text-align:left;cursor:pointer;font-family:inherit;}
+  .proj-pick:hover{background:#f5f5f5;}
+  .proj-pick.active{background:var(--ink);color:#fff;}
+  .proj-pick .proj-stage{font-size:11px;color:var(--muted);margin-top:2px;}
+  .proj-pick.active .proj-stage{color:#c5c5c5;}
+
+  /* Main content */
+  .chat-card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px;}
+  .chat-head{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+  .chat-head h2{font-size:17px;font-weight:600;}
+  .chat-head .meta{font-size:12px;color:var(--muted);}
+
+  .stage-pill{display:inline-block;background:var(--amber);color:#fff;padding:2px 9px;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:0.04em;margin-right:8px;}
+
+  .agent-msg{padding:18px 24px;background:linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);color:#fff;}
+  .agent-msg .agent-tag{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#a0a0a0;margin-bottom:6px;font-weight:600;}
+  .agent-msg p{font-size:14px;color:#fff;}
+
+  .q-block{padding:18px 24px;border-top:1px solid var(--line);}
+  .q-num{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:600;margin-bottom:4px;}
+  .q-label{font-size:15px;font-weight:500;margin-bottom:6px;}
+  .q-hint{font-size:12px;color:var(--muted);margin-bottom:10px;}
+  .q-input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:14px;font-family:inherit;}
+  .q-input:focus{outline:none;border-color:var(--ink);}
+  textarea.q-input{min-height:80px;resize:vertical;}
+  .q-chips{display:flex;gap:6px;flex-wrap:wrap;}
+  .q-chip{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12px;cursor:pointer;font-family:inherit;}
+  .q-chip:hover{background:#fafafa;}
+  .q-chip.selected{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  .save-bar{padding:16px 24px;background:#fafafa;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+  .save-info{font-size:12px;color:var(--muted);}
+  .btn{padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);}
+  .btn-primary{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  /* Brief display */
+  .brief-card{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:14px;overflow:hidden;}
+  .brief-card-head{padding:14px 22px;background:#fafafa;border-bottom:1px solid var(--line);}
+  .brief-card-head h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);}
+  .brief-card-body{padding:16px 22px;font-size:13px;line-height:1.6;}
+
+  .empty-state{padding:60px 24px;text-align:center;color:var(--muted);}
+  .empty-state .icon{font-size:36px;margin-bottom:12px;}
+
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:14px 20px;border-radius:8px;font-size:13px;box-shadow:0 10px 25px rgba(0,0,0,0.15);display:none;align-items:center;gap:10px;z-index:200;}
+  .toast.active{display:flex;}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 20px;}
+
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;}
+    .sidebar{position:static;}
+    .main-nav{display:none;}
+    main{padding:20px;}
+    .site-nav{padding:14px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-nav">
+    <a href="dashboard.html" class="brand-link">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 20 80 L 50 20 L 80 80" stroke="#0a0a0a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="35" y1="55" x2="65" y2="55" stroke="#0a0a0a" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">Ackroyd Lowrie<span>Project System</span></div>
+    </a>
+    <nav class="main-nav">
+      <a href="workflowmaxxer.html">Fee Proposal</a>
+      <a href="briefer.html" class="active">Briefer</a>
+      <a href="dashboard.html">Project Management</a>
+      <a href="lessons.html">Lessons Learned</a>
+    </nav>
+    <div class="user-avatar">OL</div>
+  </div>
+</header>
+
+<main>
+  <h1 class="page-title">Briefer</h1>
+  <p class="page-sub">Stage-by-stage agent that asks the right questions to build the project brief, and feeds the answers back into the tracker.</p>
+
+  <div class="layout">
+
+    <!-- Sidebar: Project picker -->
+    <div>
+      <div class="sidebar" id="sidebar"></div>
+    </div>
+
+    <!-- Main: Briefing interface -->
+    <div id="main-content"></div>
+  </div>
+</main>
+
+<div class="toast" id="toast"><span style="color:#7fd99a;">&#10003;</span><span id="toast-msg"></span></div>
+
+<script>
+// ============ State ============
+const AL = {
+  KEY: 'al_projects_v1',
+  load(){
+    let raw = localStorage.getItem(this.KEY);
+    if(!raw){ this.seed(); raw = localStorage.getItem(this.KEY); }
+    return JSON.parse(raw);
+  },
+  save(p){ localStorage.setItem(this.KEY, JSON.stringify(p)); },
+  get(id){ return this.load().find(p => p.id === id); },
+  update(id, updates){
+    const projects = this.load();
+    const idx = projects.findIndex(p => p.id === id);
+    if(idx >= 0){ Object.assign(projects[idx], updates); this.save(projects); }
+  },
+  seed(){
+    const seed = [
+      {id:'tanner-street', name:'Tanner Street Mixed-Use', client:'Bermondsey Estates Ltd', ref:'AL-2418', currentStage:3, lead:'SP', fee:186500, billed:72, trackerPct:45, daysVsPlan:8, flagged:true, complianceGaps:2, url:'project-tanner-street.html', isExample:true},
+      {id:'hackney-wick', name:'Hackney Wick Studios', client:'Wick Lane Developments', ref:'AL-2402', currentStage:4, lead:'JM', fee:242000, billed:65, trackerPct:68, daysVsPlan:-2, flagged:false, complianceGaps:0, url:'project-hackney-wick.html', isExample:true}
+    ];
+    localStorage.setItem(this.KEY, JSON.stringify(seed));
+  }
+};
+
+// ============ Briefing questions per stage ============
+const BRIEFING_QUESTIONS = {
+  0: {
+    name: 'Stage 0/1 — Initial Setup',
+    intro: "Welcome. I'll ask a few questions to get this project set up properly. The answers seed the project brief, CMap, Egnyte folders, and the Stage 0/1 setup checklist.",
+    questions: [
+      {key:'briefDesc', label:'In one or two sentences — what is this project?', type:'textarea', placeholder:'e.g. Refurbishment of two light-industrial units into 12 maker studios with shared ground floor workshop space.'},
+      {key:'siteContext', label:'What is the site context?', type:'textarea', placeholder:'Conservation area, adjacent buildings, levels, access, services…'},
+      {key:'clientGoals', label:'What does the client really want from this project?', type:'textarea', placeholder:'Beyond the obvious — what would make it a success in their eyes?'},
+      {key:'budgetTarget', label:'Budget tolerance', type:'chips', options:['Tight','Moderate','Generous']},
+      {key:'programmeUrgency', label:'Programme urgency', type:'chips', options:['Fast-track','Standard','Relaxed']},
+      {key:'sustainability', label:'Sustainability ambition', type:'chips', options:['Building Regs only','Above-Regs','BREEAM','Passivhaus','Net Zero']}
+    ]
+  },
+  1: {
+    name: 'Stage 1 — Feasibility / Pre-app',
+    intro: "Time to test the design with the local authority. I need to understand the planning route and risks.",
+    questions: [
+      {key:'planningRoute', label:'Planning route', type:'chips', options:['Full planning','Listed building consent','Permitted development','Cert of Lawfulness','Conservation area consent']},
+      {key:'preAppStrategy', label:'Pre-app strategy', type:'textarea', placeholder:'What we are testing with the LPA, what we are NOT testing yet, what we expect the LPA to push back on.'},
+      {key:'keyRisks', label:'Key planning risks on the site', type:'textarea', placeholder:'e.g. Heritage impact on adjacent listed, daylight to neighbours, basement impact, ecology, trees.'},
+      {key:'authorityConsult', label:'Other authorities to consult', type:'chips', options:['TfL','Network Rail','Historic England','Environment Agency','Building Control','Crime Prevention']},
+      {key:'specialistReports', label:'Specialist reports likely needed', type:'chips', options:['Heritage','Daylight/Sunlight','Ecology','Bat survey','Tree','Acoustic','Transport','Contamination','BIA']}
+    ]
+  },
+  2: {
+    name: 'Stage 2 — Planning',
+    intro: "Now we are going for planning. The validation checklist is the killer — let's make sure nothing trips us up.",
+    questions: [
+      {key:'preAppFeedback', label:'Pre-app feedback summary', type:'textarea', placeholder:'What the LPA said. What we are doing about it. What we are pushing back on.'},
+      {key:'validationRisks', label:'Validation risks to watch', type:'textarea', placeholder:'Bats, TPOs, seasonal surveys, validation requirements unique to this LA.'},
+      {key:'docsCommissioned', label:'Documents to commission for submission', type:'chips', options:['D&A Statement','Heritage Statement','Daylight Report','Ecology Report','Transport Statement','Sustainability Statement','BIA','Construction Management Plan','Drainage Strategy']},
+      {key:'clientSignoff', label:'Client sign-off process before submission', type:'text', placeholder:'How / when / who signs off the planning pack'}
+    ]
+  },
+  3: {
+    name: 'Stage 3 — Stage 3 Report',
+    intro: "Strategic checkpoint before detailed design. The point is to lock principles so Stage 4 is straightforward production.",
+    questions: [
+      {key:'briefReconfirm', label:'Has the brief changed since the start?', type:'textarea', placeholder:'Anything the client has shifted on. Anything we have learned that changes the brief.'},
+      {key:'kpiTargets', label:'Reconfirmed KPI targets', type:'textarea', placeholder:'GIA, NIA, unit mix, daylight, sustainability, cost.'},
+      {key:'costPosition', label:'Cost position vs target', type:'textarea', placeholder:'Latest Core Five / QS cost plan position. Any value engineering decisions captured.'},
+      {key:'procurementStrategy', label:'Procurement strategy locked', type:'chips', options:['Traditional single-stage','Traditional two-stage','D&B','Construction Management','Management Contracting']},
+      {key:'keyTechStrategies', label:'Key technical strategies', type:'textarea', placeholder:'Structure, envelope, MEP, fire strategy — high level decisions to record.'}
+    ]
+  },
+  4: {
+    name: 'Stage 4 — Technical Design',
+    intro: "One of the most important stages. Allow 1-2 weeks for checking the tender pack. I'll ask about standards, responsibility and specialists.",
+    questions: [
+      {key:'standards', label:'Which standards apply?', type:'chips', options:['Building Regs (England)','NHBC','Premier Guarantee','BREEAM','Passivhaus','HQM','LETI','RIBA 2030 Climate']},
+      {key:'tenderResponsibility', label:'Tender pack responsibility', type:'chips', options:['Architect','Quantity Surveyor','Project Manager']},
+      {key:'dampSpecialist', label:'Damp / waterproofing specialist confirmed?', type:'text', placeholder:'e.g. RIW, Delta, Newton, Sika — or "TBA"'},
+      {key:'daylightTech', label:'Daylight consultant for technical design', type:'text', placeholder:'Practice name or TBA'},
+      {key:'fireEngineer', label:'Fire engineer (if needed)', type:'text', placeholder:'Practice name or "Not required"'},
+      {key:'cdpItems', label:'Items being treated as Contractor Design Portion', type:'textarea', placeholder:'List the items where we are passing detail design to the contractor.'}
+    ]
+  },
+  5: {
+    name: 'Stage 5 — Works on Site',
+    intro: "Construction is starting. The pre-commencement checklist is critical and a few of these can stop site if missed.",
+    questions: [
+      {key:'ca', label:'Contract Administrator', type:'text', placeholder:'e.g. Ackroyd Lowrie (JM)'},
+      {key:'siteVisits', label:'Site visit cadence', type:'chips', options:['Weekly','Fortnightly','Monthly','Ad-hoc']},
+      {key:'f10Status', label:'F10 notification status', type:'chips', options:['Submitted','To submit at award','Not notifiable']},
+      {key:'outstandingConditions', label:'Pre-commencement conditions outstanding', type:'textarea', placeholder:'List the conditions still to discharge.'},
+      {key:'tempWorks', label:'Temporary works designer', type:'text', placeholder:'Contractor to appoint / specific firm / not required'},
+      {key:'rfiProcess', label:'RFI management process', type:'text', placeholder:'How RFIs will be tracked and resolved'}
+    ]
+  },
+  6: {
+    name: 'Stage 6 — Handover',
+    intro: "Plan handover at least 6 weeks before completion. Tell me about timing and any phasing.",
+    questions: [
+      {key:'pcTarget', label:'Target Practical Completion date', type:'text', placeholder:'e.g. 15 December 2026'},
+      {key:'phasing', label:'Phased handover?', type:'textarea', placeholder:'Describe phasing if applicable, or "single PC".'},
+      {key:'pcCriteria', label:'What constitutes PC for this project', type:'textarea', placeholder:'Beyond the standard list — anything specific to this scheme.'},
+      {key:'userTraining', label:'User training / induction needed', type:'textarea', placeholder:'What handover documents, training, induction sessions.'},
+      {key:'moveInPlan', label:'Move-in plan', type:'text', placeholder:'Timing, contractor still on site, FF&E logistics'}
+    ]
+  },
+  7: {
+    name: 'Stage 7 — In Use',
+    intro: "Building is in use. We are responsible for the defects period if Contract Admin.",
+    questions: [
+      {key:'defectsCA', label:'Are we acting as Contract Admin for defects?', type:'chips', options:['Yes','No']},
+      {key:'finalCertDate', label:'Final certificate of making good — target date', type:'text', placeholder:'Usually 12 months after PC'},
+      {key:'retentionRelease', label:'Retention release schedule', type:'textarea', placeholder:'Half on PC, half on making good defects.'},
+      {key:'poeNeeded', label:'Post-occupancy evaluation needed?', type:'chips', options:['Yes — formal','Light-touch','No']}
+    ]
+  }
+};
+
+// ============ State ============
+let currentProject = null;
+let currentStage = 0;
+
+// ============ Render ============
+function renderSidebar(){
+  const projects = AL.load();
+  let html = `<div class="side-head">Projects</div>`;
+  projects.forEach(p => {
+    const isActive = currentProject && p.id === currentProject.id;
+    html += `<button class="proj-pick ${isActive ? 'active' : ''}" onclick="selectProject('${p.id}')">
+      <div style="font-weight:600;">${escape(p.name)}</div>
+      <div class="proj-stage">RIBA ${p.currentStage} · ${escape(p.lead || '—')}</div>
+    </button>`;
+  });
+  html += `<div style="padding:14px;border-top:1px solid var(--line);margin-top:6px;"><a href="workflowmaxxer.html" style="font-size:12px;color:var(--ink);text-decoration:underline;">+ New project via Fee Proposal</a></div>`;
+  document.getElementById('sidebar').innerHTML = html;
+}
+
+function selectProject(id){
+  currentProject = AL.get(id);
+  currentStage = currentProject.currentStage || 0;
+  renderSidebar();
+  renderMain();
+}
+
+function renderMain(){
+  if(!currentProject){
+    document.getElementById('main-content').innerHTML = `<div class="empty-state">
+      <div class="icon">&#9788;</div>
+      <p><strong>Select a project</strong> from the left to start the briefer.</p>
+      <p style="margin-top:8px;font-size:13px;">Or <a href="workflowmaxxer.html" style="color:var(--ink);">set up a new project</a> via the Fee Proposal.</p>
+    </div>`;
+    return;
+  }
+
+  const briefing = BRIEFING_QUESTIONS[currentStage];
+  const brief = currentProject.brief || {};
+  const stageBrief = brief['stage' + currentStage] || {};
+
+  let html = `<div class="chat-card">
+    <div class="chat-head">
+      <div>
+        <span class="stage-pill">STAGE ${currentStage}</span>
+        <h2 style="display:inline-block;">${escape(briefing.name)}</h2>
+      </div>
+      <div class="meta">Project: <strong>${escape(currentProject.name)}</strong></div>
+    </div>
+    <div class="agent-msg">
+      <div class="agent-tag">&#9788; Briefer Agent</div>
+      <p>${escape(briefing.intro)}</p>
+    </div>`;
+
+  briefing.questions.forEach((q, i) => {
+    const val = stageBrief[q.key] || '';
+    html += `<div class="q-block">
+      <div class="q-num">Question ${i+1} of ${briefing.questions.length}</div>
+      <div class="q-label">${q.label}</div>`;
+    if(q.hint) html += `<div class="q-hint">${q.hint}</div>`;
+    if(q.type === 'textarea'){
+      html += `<textarea class="q-input" id="q-${q.key}" placeholder="${escape(q.placeholder || '')}">${escape(val)}</textarea>`;
+    } else if(q.type === 'text'){
+      html += `<input type="text" class="q-input" id="q-${q.key}" placeholder="${escape(q.placeholder || '')}" value="${escape(val)}">`;
+    } else if(q.type === 'chips'){
+      const selected = (val || '').split('|').filter(Boolean);
+      html += `<div class="q-chips" id="q-${q.key}">`;
+      q.options.forEach(opt => {
+        const isSel = selected.includes(opt);
+        html += `<button class="q-chip ${isSel ? 'selected' : ''}" onclick="toggleChip(this, '${q.key}')" data-value="${escape(opt)}">${escape(opt)}</button>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+  });
+
+  html += `<div class="save-bar">
+    <div class="save-info">Saving updates the project brief and the Stage ${currentStage} setup card.</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" onclick="changeStage()">Other stage&hellip;</button>
+      <button class="btn btn-primary" onclick="saveBrief()">Save brief &amp; update tracker</button>
+    </div>
+  </div>`;
+  html += `</div>`;
+
+  // Existing brief summary if any
+  if(currentProject.brief && Object.keys(currentProject.brief).length > 0){
+    html += `<div class="brief-card">
+      <div class="brief-card-head"><h3>Brief captured so far</h3></div>
+      <div class="brief-card-body">`;
+    Object.keys(currentProject.brief).forEach(stageKey => {
+      const stageNum = stageKey.replace('stage', '');
+      const stageData = currentProject.brief[stageKey];
+      const entries = Object.entries(stageData).filter(([k,v]) => v && v.length > 0);
+      if(entries.length === 0) return;
+      html += `<div style="margin-bottom:12px;"><strong>Stage ${stageNum}:</strong><ul style="margin:6px 0 0 18px;font-size:12px;">`;
+      entries.forEach(([k, v]) => {
+        const q = (BRIEFING_QUESTIONS[stageNum] || {}).questions || [];
+        const qDef = q.find(x => x.key === k);
+        if(qDef){
+          html += `<li><em>${escape(qDef.label)}:</em> ${escape(v.replace(/\|/g, ', '))}</li>`;
+        }
+      });
+      html += `</ul></div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  document.getElementById('main-content').innerHTML = html;
+}
+
+function toggleChip(el, key){
+  el.classList.toggle('selected');
+}
+
+function changeStage(){
+  const stages = Object.keys(BRIEFING_QUESTIONS).map(k => parseInt(k));
+  const choice = prompt('Switch to which stage? Enter 0-7:', currentStage);
+  if(choice === null) return;
+  const n = parseInt(choice);
+  if(stages.includes(n)){
+    currentStage = n;
+    renderMain();
+  }
+}
+
+function saveBrief(){
+  const briefing = BRIEFING_QUESTIONS[currentStage];
+  const stageBrief = {};
+  briefing.questions.forEach(q => {
+    if(q.type === 'chips'){
+      const group = document.getElementById('q-' + q.key);
+      const selected = Array.from(group.querySelectorAll('.q-chip.selected')).map(c => c.getAttribute('data-value'));
+      stageBrief[q.key] = selected.join('|');
+    } else {
+      stageBrief[q.key] = document.getElementById('q-' + q.key).value;
+    }
+  });
+  const brief = currentProject.brief || {};
+  brief['stage' + currentStage] = stageBrief;
+
+  // Build a flat description of brief for display on tracker
+  const flatBrief = stageBrief.briefDesc || currentProject.briefSummary || '';
+
+  AL.update(currentProject.id, { brief, briefSummary: flatBrief });
+  currentProject = AL.get(currentProject.id);
+  showToast(`Stage ${currentStage} brief saved &middot; tracker updated`);
+  renderMain();
+}
+
+function escape(s){
+  if(s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function showToast(msg){
+  document.getElementById('toast-msg').innerHTML = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('active');
+  setTimeout(() => t.classList.remove('active'), 4000);
+}
+
+// Init — auto-select project if id in URL
+const params = new URLSearchParams(window.location.search);
+const presetId = params.get('id');
+const presetStage = params.get('stage');
+renderSidebar();
+if(presetId){
+  const p = AL.get(presetId);
+  if(p){
+    currentProject = p;
+    currentStage = presetStage ? parseInt(presetStage) : (p.currentStage || 0);
+    renderSidebar();
+    renderMain();
+  } else {
+    renderMain();
+  }
+} else {
+  renderMain();
+}
+</script>
+
+<style>
+  .agents-sidebar{position:fixed;right:0;top:62px;bottom:0;width:320px;background:#fff;border-left:1px solid var(--line);z-index:40;transform:translateX(0);transition:transform 0.25s;overflow-y:auto;box-shadow:-2px 0 12px rgba(0,0,0,0.04);}
+  .agents-sidebar.collapsed{transform:translateX(290px);}
+  .agents-sidebar-toggle{position:absolute;left:-30px;top:14px;width:30px;height:34px;background:var(--ink);color:#fff;border-radius:6px 0 0 6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;border:none;font-family:inherit;}
+  .agents-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);color:#fff;}
+  .agents-head h3{font-size:13px;font-weight:600;letter-spacing:-0.01em;}
+  .agents-head .agents-count{font-size:11px;color:#a0a0a0;}
+  .agents-section-head{padding:12px 18px 6px;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+  .agent-row{padding:11px 18px;border-bottom:1px solid #f3f3f3;display:flex;align-items:flex-start;gap:10px;font-size:12px;}
+  .agent-row:last-child{border-bottom:none;}
+  .agent-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}
+  .agent-icon.email{background:#fce8e6;color:#a23529;}
+  .agent-icon.calendar{background:var(--blue-bg);color:var(--blue);}
+  .agent-icon.minutes{background:var(--green-bg);color:var(--green);}
+  .agent-icon.status{background:var(--amber-bg);color:var(--amber);}
+  .agent-icon.lessons{background:var(--purple-bg, #f1ecf7);color:#6f3da6;}
+  .agent-body{flex:1;line-height:1.45;}
+  .agent-body strong{font-size:12px;font-weight:600;color:var(--ink);display:block;}
+  .agent-body .agent-meta{color:var(--muted);font-size:11px;margin-top:1px;}
+  .agent-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:10px;animation:agpulse 2s infinite;}
+  @keyframes agpulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+  .scan-btn{background:var(--ink);color:#fff;border:none;padding:4px 10px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;text-transform:uppercase;letter-spacing:0.04em;}
+  .activity-row{padding:10px 18px;border-bottom:1px solid #f3f3f3;display:flex;gap:10px;font-size:12px;line-height:1.45;}
+  .activity-row:last-child{border-bottom:none;}
+  .activity-icon-mini{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;margin-top:1px;}
+  .activity-body-mini{flex:1;}
+  .activity-body-mini .activity-title{font-weight:500;color:var(--ink);}
+  .activity-body-mini .activity-context{color:var(--muted);font-size:11px;margin-top:1px;}
+  @media (max-width:1100px){.agents-sidebar{display:none;}}
+</style>
+<script>
+function buildAgentsSidebar(projectContext){
+  const sidebar = document.createElement('div');
+  sidebar.className = 'agents-sidebar';
+  sidebar.id = 'agents-sidebar';
+  const ctx = projectContext || 'all projects';
+  sidebar.innerHTML = `<button class="agents-sidebar-toggle" onclick="toggleAgentsSidebar()">&#9776;</button>
+    <div class="agents-head"><h3>&#9889; AI Agents</h3><span class="agents-count">5 running</span></div>
+    <div class="agents-section-head"><span>Active Agents</span><button class="scan-btn" onclick="runAgentScan(event)">Scan now</button></div>
+    <div>
+      <div class="agent-row"><div class="agent-icon email">&#9993;</div><div class="agent-body"><strong>Email Scanner</strong><div class="agent-meta">Watching Gmail &middot; 3 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon calendar">&#128197;</div><div class="agent-body"><strong>Calendar Watcher</strong><div class="agent-meta">Project meetings &middot; 2 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon minutes">&#9998;</div><div class="agent-body"><strong>Minutes Reader</strong><div class="agent-meta">Otter / Fireflies &middot; 1 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon status">&#128200;</div><div class="agent-body"><strong>Status Updater</strong><div class="agent-meta">CMap billing / hours &middot; live</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon lessons">&#9670;</div><div class="agent-body"><strong>Lesson Spotter</strong><div class="agent-meta">AI flagging insights &middot; 1 pending</div></div><div class="agent-dot"></div></div>
+    </div>
+    <div class="agents-section-head" style="border-top:1px solid var(--line);margin-top:6px;">Recent Activity &middot; ${ctx}</div>
+    <div id="activity-list">
+      <div class="activity-row"><div class="activity-icon-mini" style="background:#fce8e6;color:#a23529;">&#9993;</div><div class="activity-body-mini"><div class="activity-title">Pre-app feedback from LB Southwark</div><div class="activity-context">Tanner Street &middot; 2 min ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--green-bg);color:var(--green);">&#9998;</div><div class="activity-body-mini"><div class="activity-title">Client confirmed timber cladding</div><div class="activity-context">Tanner Street &middot; 14h ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--purple-bg, #f1ecf7);color:#6f3da6;">&#9670;</div><div class="activity-body-mini"><div class="activity-title">Risk flag &mdash; billing ahead</div><div class="activity-context">Tanner Street &middot; 2d ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--blue-bg);color:var(--blue);">&#128197;</div><div class="activity-body-mini"><div class="activity-title">Site meeting Thursday 10am</div><div class="activity-context">Hackney Wick &middot; 1d ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:#fce8e6;color:#a23529;">&#9993;</div><div class="activity-body-mini"><div class="activity-title">BC plans approval received</div><div class="activity-context">Hackney Wick &middot; 2d ago</div></div></div>
+    </div>`;
+  document.body.appendChild(sidebar);
+  if(window.innerWidth < 1300) sidebar.classList.add('collapsed');
+}
+function toggleAgentsSidebar(){document.getElementById('agents-sidebar').classList.toggle('collapsed');}
+function runAgentScan(e){const btn=e.target;btn.textContent='Scanning…';btn.disabled=true;setTimeout(()=>{const list=document.getElementById('activity-list');const r=document.createElement('div');r.className='activity-row';r.style.background='var(--green-bg)';r.innerHTML='<div class="activity-icon-mini" style="background:#fff;color:var(--green);">&#10003;</div><div class="activity-body-mini"><div class="activity-title">Scan complete &mdash; no new items</div><div class="activity-context">All projects &middot; just now</div></div>';list.insertBefore(r,list.firstChild);btn.textContent='Scan now';btn.disabled=false;setTimeout(()=>r.style.background='',2000);},1200);}
+buildAgentsSidebar();
+</script>
+
+</body>
+</html>

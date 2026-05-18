@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Project Tracker · AL Project System</title>
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --muted:#6b6b6b;
+    --line:#e5e5e5;
+    --bg:#fafafa;
+    --green:#1a7a3e;
+    --green-bg:#e8f5ec;
+    --blue:#1c6aa3;
+    --blue-bg:#e4f0f9;
+    --amber:#b8730d;
+    --amber-bg:#fdf2e0;
+    --red:#b02a37;
+    --red-bg:#fbeaec;
+    --purple:#6f3da6;
+    --purple-bg:#f1ecf7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;}
+
+  .site-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;}
+  .site-nav{max-width:1400px;margin:0 auto;padding:14px 40px;display:flex;align-items:center;gap:32px;}
+  .brand-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);}
+  .brand-link svg{width:32px;height:32px;}
+  .brand-text{font-weight:600;font-size:14px;letter-spacing:0.02em;line-height:1.15;}
+  .brand-text span{display:block;color:var(--muted);font-weight:400;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;margin-top:1px;}
+  .main-nav{flex:1;display:flex;gap:4px;margin-left:16px;align-items:center;}
+  .main-nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:6px;transition:all 0.15s;}
+  .main-nav a:hover{color:var(--ink);background:#f5f5f5;}
+  .main-nav a.active{color:var(--ink);background:#f0f0f0;}
+  .main-nav .crumb{color:var(--muted);font-size:13px;margin-left:6px;padding:8px 14px;}
+  .main-nav .crumb::before{content:"/";color:#d5d5d5;margin-right:8px;}
+  .user-avatar{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;}
+
+  main{max-width:1200px;margin:0 auto;padding:24px 40px;}
+
+  .project-head{background:#fff;border:1px solid var(--line);border-radius:8px;padding:24px 28px;margin-bottom:20px;}
+  .project-title-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;}
+  .project-title{font-size:26px;font-weight:600;letter-spacing:-0.02em;margin-bottom:4px;}
+  .project-client{color:var(--muted);font-size:14px;}
+  .project-meta-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;border-top:1px solid var(--line);padding-top:18px;}
+  .meta-item .lbl{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px;}
+  .meta-item .val{font-size:13px;font-weight:500;}
+
+  /* Stage tabs */
+  .stage-tabs{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:20px;display:grid;grid-template-columns:1.4fr repeat(8,1fr) 1.1fr;gap:4px;}
+  .stage-tab{text-align:center;padding:10px 6px;background:#fff;border:none;border-radius:6px;cursor:pointer;font-family:inherit;transition:all 0.15s;position:relative;}
+  .stage-tab:hover{background:#f5f5f5;}
+  .stage-tab .stage-num{font-size:13px;font-weight:700;color:var(--ink);display:block;}
+  .stage-tab .stage-name{font-size:10px;color:var(--muted);display:block;margin-top:2px;line-height:1.2;}
+  .stage-tab.done .stage-num{color:var(--green);}
+  .stage-tab.done::before{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--green);}
+  .stage-tab.current::before{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--amber);}
+  .stage-tab.active{background:var(--ink);}
+  .stage-tab.active .stage-num,.stage-tab.active .stage-name{color:#fff;}
+  .stage-tab.overview-tab{border-right:1px solid var(--line);margin-right:4px;padding-right:10px;}
+
+  .stage-view{display:none;}
+  .stage-view.active{display:block;}
+
+  .stage-view-head{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px 24px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+  .stage-view-head h2{font-size:20px;font-weight:600;letter-spacing:-0.01em;}
+  .stage-tag{display:inline-block;background:#f0f0f0;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:700;color:var(--muted);margin-right:10px;letter-spacing:0.05em;}
+  .stage-tag.current{background:var(--amber);color:#fff;}
+  .stage-tag.done{background:var(--green);color:#fff;}
+  .stage-actions{display:flex;gap:8px;align-items:center;}
+  .stage-progress-summary{display:flex;gap:18px;align-items:center;font-size:13px;color:var(--muted);}
+  .stage-progress-summary .num{font-weight:700;color:var(--ink);}
+  .gen-report-btn{background:var(--ink);color:#fff;border:none;padding:8px 14px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;}
+  .gen-report-btn:hover{background:#2a2a2a;}
+  .advance-stage-btn{background:#fff;color:var(--ink);border:1px solid var(--ink);padding:8px 14px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;}
+  .advance-stage-btn:hover{background:var(--ink);color:#fff;}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:16px;overflow:hidden;}
+  .card-head{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+  .card-head h3{font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;}
+  .card-head .source{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;}
+  .primary-card{border:2px solid var(--ink);}
+  .primary-badge{background:var(--ink);color:#fff;padding:2px 8px;border-radius:3px;font-size:10px;font-weight:700;letter-spacing:0.05em;}
+
+  table{width:100%;border-collapse:collapse;}
+  thead th{text-align:left;padding:10px 12px;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:600;background:#fafafa;border-bottom:1px solid var(--line);}
+  td{padding:12px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top;}
+  td:first-child{padding-left:24px;}
+  td:last-child{padding-right:24px;}
+  tr:last-child td{border-bottom:none;}
+  .item-num{color:var(--muted);font-weight:600;font-size:12px;margin-right:6px;}
+
+  .status-dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex-shrink:0;vertical-align:middle;margin-right:8px;cursor:pointer;}
+  .status-done{background:var(--green);}
+  .status-progress{background:var(--blue);}
+  .status-awaiting{background:var(--amber);}
+  .status-risk{background:var(--red);}
+  .status-empty{background:#fff;border:1.5px solid #d5d5d5;}
+
+  .legend{display:flex;gap:18px;flex-wrap:wrap;padding:10px 18px;background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:16px;font-size:11px;}
+  .legend-item{display:flex;align-items:center;gap:6px;color:var(--muted);}
+  .legend-item .status-dot{margin-right:0;cursor:default;}
+
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:500;}
+  .pill::before{content:"";width:5px;height:5px;border-radius:50%;display:inline-block;}
+  .pill-green{background:var(--green-bg);color:var(--green);}
+  .pill-green::before{background:var(--green);}
+  .pill-amber{background:var(--amber-bg);color:var(--amber);}
+  .pill-amber::before{background:var(--amber);}
+  .pill-red{background:var(--red-bg);color:var(--red);}
+  .pill-red::before{background:var(--red);}
+  .pill-grey{background:#f0f0f0;color:var(--muted);}
+  .pill-grey::before{background:var(--muted);}
+
+  .empty-state{padding:48px 24px;text-align:center;color:var(--muted);font-size:13px;}
+  .empty-state .icon{font-size:32px;color:#d5d5d5;margin-bottom:12px;}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:40px 20px;overflow-y:auto;}
+  .modal-overlay.active{display:flex;}
+  .modal{background:#fff;border-radius:10px;max-width:720px;width:100%;box-shadow:0 25px 50px rgba(0,0,0,0.25);overflow:hidden;}
+  .modal-head{padding:22px 28px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
+  .modal-head h2{font-size:18px;font-weight:600;}
+  .modal-head p{font-size:13px;color:var(--muted);margin-top:4px;}
+  .modal-close{background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer;padding:0 6px;}
+  .modal-body{padding:22px 28px;}
+  .modal-foot{padding:16px 28px;border-top:1px solid var(--line);background:#fafafa;display:flex;justify-content:flex-end;gap:10px;}
+  .btn{padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);}
+  .btn-primary{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  .report-preview{background:#fafafa;border:1px solid var(--line);border-radius:6px;padding:18px 22px;font-size:12px;line-height:1.6;max-height:340px;overflow-y:auto;}
+  .report-preview h4{font-size:14px;font-weight:600;margin:14px 0 6px;}
+  .report-preview h4:first-child{margin-top:0;}
+  .report-preview ul{padding-left:18px;margin-bottom:8px;}
+  .report-sources{background:var(--green-bg);border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:var(--green);}
+
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:14px 20px;border-radius:8px;font-size:13px;box-shadow:0 10px 25px rgba(0,0,0,0.15);display:none;align-items:center;gap:10px;z-index:200;max-width:380px;}
+  .toast.active{display:flex;}
+  .toast-icon{color:#7fd99a;}
+
+  .add-row{padding:14px 24px;display:flex;gap:10px;align-items:center;}
+  .add-row input{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:inherit;}
+  .add-row button{background:var(--ink);color:#fff;border:none;padding:8px 14px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 20px;}
+
+  @media (max-width:900px){
+    .project-meta-grid{grid-template-columns:repeat(3,1fr);}
+    .stage-tabs{grid-template-columns:repeat(4,1fr);}
+    main{padding:16px 20px;}
+    .site-nav{padding:14px 20px;}
+    .main-nav .crumb{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-nav">
+    <a href="dashboard.html" class="brand-link">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 20 80 L 50 20 L 80 80" stroke="#0a0a0a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="35" y1="55" x2="65" y2="55" stroke="#0a0a0a" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">Ackroyd Lowrie<span>Project System</span></div>
+    </a>
+    <nav class="main-nav">
+      <a href="workflowmaxxer.html">Fee Proposal</a>
+      <a href="briefer.html">Briefer</a>
+      <a href="dashboard.html" class="active">Project Management</a>
+      <a href="lessons.html">Lessons Learned</a>
+      <span class="crumb" id="crumb">Project</span>
+    </nav>
+    <div class="user-avatar" id="user-avatar">OL</div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<!-- Generate Report Modal -->
+<div class="modal-overlay" id="report-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="report-title">Generate Stage Report</h2>
+        <p>Compiled from all data captured on this project.</p>
+      </div>
+      <button class="modal-close" onclick="closeReport()">&times;</button>
+    </div>
+    <div class="modal-body" id="report-body"></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeReport()">Close</button>
+      <button class="btn btn-primary" onclick="alert('Would export to Word')">Export to Word</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="toast-icon">&#10003;</span><span id="toast-msg"></span></div>
+
+<script>
+// ============ State management ============
+const AL = {
+  KEY: 'al_projects_v1',
+  load(){
+    let raw = localStorage.getItem(this.KEY);
+    if(!raw){ this.seed(); raw = localStorage.getItem(this.KEY); }
+    return JSON.parse(raw);
+  },
+  save(projects){ localStorage.setItem(this.KEY, JSON.stringify(projects)); },
+  get(id){ return this.load().find(p => p.id === id); },
+  update(id, updates){
+    const projects = this.load();
+    const idx = projects.findIndex(p => p.id === id);
+    if(idx >= 0){ Object.assign(projects[idx], updates); this.save(projects); return projects[idx]; }
+    return null;
+  },
+  seed(){
+    const seed = [
+      {id:'tanner-street', name:'Tanner Street Mixed-Use', client:'Bermondsey Estates Ltd', ref:'AL-2418', currentStage:3, lead:'SP', fee:186500, billed:72, trackerPct:45, daysVsPlan:8, flagged:true, complianceGaps:2, url:'project-tanner-street.html', isExample:true},
+      {id:'hackney-wick', name:'Hackney Wick Studios', client:'Wick Lane Developments', ref:'AL-2402', currentStage:4, lead:'JM', fee:242000, billed:65, trackerPct:68, daysVsPlan:-2, flagged:false, complianceGaps:0, url:'project-hackney-wick.html', isExample:true}
+    ];
+    localStorage.setItem(this.KEY, JSON.stringify(seed));
+  }
+};
+
+// ============ Stage templates ============
+const STAGES = [
+  {num:'0/1', key:0, name:'Setup', intro:'Initial job setup and capacity study.'},
+  {num:'1', key:1, name:'Feasibility / Pre-app', intro:'Test the design with the local authority.'},
+  {num:'2', key:2, name:'Planning', intro:'Planning submission. Allow 1 week for checking.'},
+  {num:'3', key:3, name:'Stage 3 Report', intro:'Strategic point prior to detailed technical design.'},
+  {num:'4', key:4, name:'Technical Design', intro:'One of the most important stages.'},
+  {num:'5', key:5, name:'Works on Site', intro:'Pre-commencement and fabrication checks.'},
+  {num:'6', key:6, name:'Handover', intro:'Pre-handover and practical completion.'},
+  {num:'7', key:7, name:'In Use', intro:'Defects and final certificate of making good.'}
+];
+
+const ACTION_TEMPLATES = {
+  0: ['Folder set up in server with AL standard structure','Job set up in WorkflowMax with hours & fee proposal','Site located, aerial/bird-eye photos saved','Detail of appointment, deliverables & brief on file'],
+  1: ["Issues sheet checked v's WorkflowMax appointment",'Local Authority requirements checked','Heritage / conservation / listed status reviewed','North arrows, scale bars & drawing titles correct','Legal ownership confirmed — no covenants/easements','Sense check: services, cables, TfL, Network Rail','Consulted authority on bats, ecology, transport','Daylight/Sunlight checks done','Pack reviewed with planning advisor + 1 week QA','Client sign-off in writing'],
+  2: ["Issues sheet v's WorkflowMax appointment",'LA submission & validation requirements checked','Pre-app feedback addressed in submission','Planning Form drafted on portal','Drawing titles & revisions to planning stage','Roof plan, RWPs and gutters in place','Heritage / listed building reviewed','Legal ownership reconfirmed','Sense check on validation issues','Bats / TPOs / seasonal surveys checked','Daylight/Sunlight checks final','Pack reviewed + 1 week QA','Final drawing pack signed off by client'],
+  3: ['Original brief checked against current & signed off','KPI targets re-confirmed with client','Stage 3 report produced','Other Stage 3 deliverables on WFM checked','Client clear on cost, programme & procurement','Technical strategies re-reviewed, consultants in place'],
+  4: ["Issues sheet v's WorkflowMax appointment","Overall design v's earlier briefs (NHBC, BREEAM)","Tech design v's planning & discharge of conditions","Drawings, issue sheets, specs match",'Drawing titles to tender stage','Damp proofing checked by specialist','U-values comply with SAP/SBEM','Vapour control, DPM, DPC specified','Fire protection: steels, doors, cavity closers','RWPs, gutters & drainage design','Masonry setout to brick dims','Caveats on Contractor design','Staircases, doors, lifts compliance','Formal client sign-off in writing','Tender pack responsibility clarified',"Full pack QA'd by Director (1 week)"],
+  5: ['Planning consent receipts','Construction issue drawings','Ground investigations & report','Drains/services survey','Building control plans sign-off','Party Wall Awards executed','Pre-construction CDM pack issued','Asbestos survey clear','Contractor H&S plan in place','F10 form issued (if notifiable)','Temporary works designs in place','Contract documents executed','Precontract meeting held'],
+  6: ['Pre-handover meeting 1 month prior','Pre-PC meeting 1-2 weeks prior','H&S File & O&M Manuals','Electrical & MEP certificates','Main utilities connected','Building Control Final certificate','Consultant sign-off notes','Warranties (waterproofing, windows)','Practical Completion Certificate','Insurances reverted to client'],
+  7: ['Final certificate of making good (12 months post-PC)']
+};
+
+const DELIVERABLE_TEMPLATES = {
+  0: ['Project folder structure (Egnyte)','WorkflowMax job setup & fee proposal','Site location pack'],
+  1: ['Pre-app drawing set','Planning feedback note','Design & Access Statement (draft)','Daylight/Sunlight assessment','Heritage statement'],
+  2: ['Planning drawing set (site plan 1:250, GAs 1:100/200)','All reports & surveys for validation','Design & Access Statement (with 3D visuals)'],
+  3: ['Updated brief & KPI document','Sections / GA plans marked up with strategies','Stage 3 Report (cost/programme/procurement)','Outline performance specification'],
+  4: ['Full technical design drawing set','Detailed NBS specification','Window & door schedule','Issue sheet (technical)','Building Control plans sign-off','Party Wall Awards executed','Pre-construction CDM H&S pack','Contract documents (JCT + NBS prelims)'],
+  5: ['Construction issue drawings','Pre-construction information pack','Contract documents executed','Site visit programme agreed'],
+  6: ['Snagging list','Practical Completion Certificate','H&S File','O&M Manuals'],
+  7: ['Final certificate of making good']
+};
+
+// ============ Helpers ============
+function getProjectId(){
+  const params = new URLSearchParams(window.location.search);
+  return params.get('id');
+}
+
+function ensureProjectShape(p){
+  if(!p.stages){ p.stages = {}; }
+  for(let s=0; s<=7; s++){
+    if(!p.stages[s]){
+      p.stages[s] = {
+        actions: (ACTION_TEMPLATES[s] || []).map((text, i) => ({ id:`a${s}-${i}`, text, status:'empty' })),
+        deliverables: (DELIVERABLE_TEMPLATES[s] || []).map((text, i) => ({ id:`d${s}-${i}`, text, status:'empty' }))
+      };
+    }
+  }
+  if(!p.lessons) p.lessons = [];
+  return p;
+}
+
+function statusOrder(s){
+  return ['empty','progress','awaiting','done'][(['empty','progress','awaiting','done'].indexOf(s) + 1) % 4];
+}
+
+// ============ Render ============
+let project = null;
+
+function render(){
+  const id = getProjectId();
+  if(!id){
+    document.getElementById('main').innerHTML = '<div class="empty-state"><div class="icon">⚠</div>No project specified. <a href="dashboard.html">Back to Dashboard</a></div>';
+    return;
+  }
+  project = AL.get(id);
+  if(!project){
+    document.getElementById('main').innerHTML = '<div class="empty-state"><div class="icon">⚠</div>Project not found. <a href="dashboard.html">Back to Dashboard</a></div>';
+    return;
+  }
+  project = ensureProjectShape(project);
+  AL.update(id, project);
+
+  document.getElementById('crumb').textContent = project.name;
+  document.getElementById('user-avatar').textContent = project.lead || 'OL';
+  document.title = project.name + ' · AL Tracker';
+
+  let html = '';
+  // Project head
+  html += `<div class="project-head">
+    <div class="project-title-row">
+      <div>
+        <h1 class="project-title">${escape(project.name)}</h1>
+        <div class="project-client">${escape(project.client || '—')}</div>
+      </div>
+      <div><span class="pill ${project.flagged ? 'pill-red' : 'pill-green'}">${project.flagged ? 'Flagged' : 'On Track'}</span></div>
+    </div>
+    <div class="project-meta-grid">
+      <div class="meta-item"><div class="lbl">Ref</div><div class="val">${escape(project.ref || '—')}</div></div>
+      <div class="meta-item"><div class="lbl">Stage</div><div class="val">RIBA ${project.currentStage}</div></div>
+      <div class="meta-item"><div class="lbl">Lead</div><div class="val">${escape(project.lead || '—')}</div></div>
+      <div class="meta-item"><div class="lbl">Fee</div><div class="val">£${(project.fee || 0).toLocaleString()}</div></div>
+      <div class="meta-item"><div class="lbl">Billed</div><div class="val">${project.billed || 0}%</div></div>
+      <div class="meta-item"><div class="lbl">Address</div><div class="val">${escape(project.address || '—')}</div></div>
+    </div>
+  </div>`;
+
+  // Tabs
+  html += `<div class="stage-tabs">`;
+  html += `<button class="stage-tab overview-tab" data-stage="overview" onclick="showStage('overview')"><span class="stage-num">Overview</span><span class="stage-name">Brief / Team / Compliance</span></button>`;
+  STAGES.forEach(s => {
+    const cls = s.key < project.currentStage ? 'done' : (s.key === project.currentStage ? 'current' : '');
+    html += `<button class="stage-tab ${cls}" data-stage="${s.key}" onclick="showStage(${s.key})"><span class="stage-num">${s.num}</span><span class="stage-name">${s.name}</span></button>`;
+  });
+  html += `<button class="stage-tab" data-stage="lessons" onclick="showStage('lessons')" style="border-left:1px solid var(--line);margin-left:4px;padding-left:10px;"><span class="stage-num">☀ Lessons</span><span class="stage-name">${project.lessons.length} captured</span></button>`;
+  html += `</div>`;
+
+  // Legend
+  html += `<div class="legend">
+    <div class="legend-item"><span class="status-dot status-done"></span> Completed</div>
+    <div class="legend-item"><span class="status-dot status-progress"></span> In progress</div>
+    <div class="legend-item"><span class="status-dot status-awaiting"></span> Awaiting response</div>
+    <div class="legend-item"><span class="status-dot status-empty"></span> Not started</div>
+    <div class="legend-item" style="margin-left:auto;font-size:11px;color:var(--muted);">Click status dots to cycle</div>
+  </div>`;
+
+  // Overview
+  const fp = project.feeProposal;
+  html += `<div class="stage-view" id="stage-overview">`;
+
+  // === Fee Proposal Baseline (the backbone) ===
+  if(fp){
+    const enabledStages = fp.stages.filter(s => s.enabled);
+    const totalDays = enabledStages.reduce((sum,s) => sum + s.totalDays, 0);
+    html += `<div class="card" style="border:2px solid var(--ink);">
+      <div class="card-head" style="background:#0a0a0a;color:#fff;border-bottom:1px solid #2a2a2a;">
+        <h3 style="color:#fff;">&pound; Fee Proposal &mdash; the baseline</h3>
+        <span style="color:#a0a0a0;font-size:11px;">Captured ${new Date(fp.capturedAt).toLocaleDateString()} &middot; signed off scope</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:0;border-bottom:1px solid var(--line);">
+        <div style="padding:14px 18px;border-right:1px solid var(--line);"><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;font-weight:700;">Total fee</div><div style="font-size:18px;font-weight:700;">&pound;${Math.round(fp.totalFee).toLocaleString()}</div></div>
+        <div style="padding:14px 18px;border-right:1px solid var(--line);"><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;font-weight:700;">Const value</div><div style="font-size:18px;font-weight:700;">&pound;${(fp.constructionValue/1000000).toFixed(2)}m</div></div>
+        <div style="padding:14px 18px;border-right:1px solid var(--line);"><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;font-weight:700;">Fee %</div><div style="font-size:18px;font-weight:700;">${fp.constructionValue ? (fp.totalFee/fp.constructionValue*100).toFixed(2) : '—'}%</div></div>
+        <div style="padding:14px 18px;border-right:1px solid var(--line);"><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;font-weight:700;">Programme</div><div style="font-size:18px;font-weight:700;">${fp.programmeMonths} mo</div></div>
+        <div style="padding:14px 18px;border-right:1px solid var(--line);"><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;font-weight:700;">Total days</div><div style="font-size:18px;font-weight:700;">${totalDays}</div></div>
+        <div style="padding:14px 18px;"><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;font-weight:700;">Service</div><div style="font-size:18px;font-weight:700;">${escape(fp.complexityLabel || fp.serviceLevel || '—')}</div></div>
+      </div>
+      <div style="padding:12px 18px;background:#fafafa;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);">
+        ${escape(fp.sector || 'Sector')} &middot; ${escape(fp.buildType || '')} &middot; ${escape(fp.contractType || '')} &middot; Complexity &times;${fp.complexityMultiplier || 1.0}
+      </div>
+      <table>
+        <thead><tr><th>Stage</th><th>Months</th><th style="text-align:right;">Dir</th><th style="text-align:right;">Sen</th><th style="text-align:right;">Arch</th><th style="text-align:right;">Asst</th><th style="text-align:right;">Days</th><th style="text-align:right;">Fee</th></tr></thead>
+        <tbody>
+          ${enabledStages.map(s => `<tr>
+            <td><strong>${escape(s.label)}</strong> <span style="color:var(--muted);font-size:11px;">(RIBA ${s.ribaStage})</span></td>
+            <td>${s.durationMonths}</td>
+            <td style="text-align:right;">${s.days.director}</td>
+            <td style="text-align:right;">${s.days.senior}</td>
+            <td style="text-align:right;">${s.days.architect}</td>
+            <td style="text-align:right;">${s.days.assistant}</td>
+            <td style="text-align:right;font-weight:600;">${s.totalDays}</td>
+            <td style="text-align:right;font-weight:600;">&pound;${Math.round(s.fee).toLocaleString()}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      <div style="padding:10px 18px;background:#fafafa;font-size:11px;color:var(--muted);text-align:right;">
+        Dir &pound;960/day &middot; Sen &pound;720/day &middot; Arch &pound;640/day &middot; Asst &pound;480/day
+      </div>
+    </div>
+
+    <!-- Tracker vs Fee Proposal (live comparison) -->
+    <div class="card">
+      <div class="card-head"><h3>Tracker vs Fee Proposal</h3><span class="source">live comparison</span></div>
+      <div style="padding:18px 22px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;">
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;font-weight:700;">Tracker progress</div>
+          <div style="font-size:24px;font-weight:700;">${project.trackerPct || 0}%</div>
+          <div style="height:6px;background:#f0f0f0;border-radius:3px;margin-top:6px;overflow:hidden;"><div style="height:100%;background:var(--ink);width:${project.trackerPct || 0}%;"></div></div>
+        </div>
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;font-weight:700;">Fee billed</div>
+          <div style="font-size:24px;font-weight:700;color:${(project.billed||0) - (project.trackerPct||0) > 15 ? 'var(--red)' : 'var(--amber)'};">${project.billed || 0}%</div>
+          <div style="height:6px;background:#f0f0f0;border-radius:3px;margin-top:6px;overflow:hidden;"><div style="height:100%;background:var(--amber);width:${project.billed || 0}%;"></div></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">&pound;${Math.round(fp.totalFee * (project.billed||0)/100).toLocaleString()} of &pound;${Math.round(fp.totalFee).toLocaleString()}</div>
+        </div>
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;font-weight:700;">Days used / planned</div>
+          <div style="font-size:24px;font-weight:700;">— / ${totalDays}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">CMap data pending wiring</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Brief and project setup
+  html += `<div class="card">
+      <div class="card-head"><h3>Project Brief</h3><span class="source">from Briefer</span></div>
+      <div style="padding:18px 22px;font-size:13px;line-height:1.6;">${escape(project.briefSummary || project.brief || 'No brief captured yet. Run the Briefer for Stage 0/1.')}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Project Setup</h3><span class="source">from Fee Proposal</span></div>
+      <table>
+        <tbody>
+          <tr><td><strong>Client</strong></td><td>${escape(project.client || '—')}${project.clientCompany ? ' &middot; ' + escape(project.clientCompany) : ''}</td></tr>
+          <tr><td><strong>Contact</strong></td><td>${escape(project.clientEmail || '—')} ${project.clientPhone ? '&middot; ' + escape(project.clientPhone) : ''}</td></tr>
+          <tr><td><strong>Sector</strong></td><td>${escape(project.sector || project.projectType || '—')}</td></tr>
+          <tr><td><strong>Build type</strong></td><td>${escape(project.buildType || '—')}</td></tr>
+          <tr><td><strong>Contract</strong></td><td>${escape(project.contractType || project.procurement || '—')}</td></tr>
+          <tr><td><strong>Service Level</strong></td><td>${escape(project.serviceLevel || '—')}</td></tr>
+          <tr><td><strong>Created</strong></td><td>${project.createdAt ? new Date(project.createdAt).toLocaleDateString() : '—'}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+
+  // Stage views
+  STAGES.forEach(s => {
+    const stage = project.stages[s.key];
+    const actionsDone = stage.actions.filter(a => a.status === 'done').length;
+    const delivDone = stage.deliverables.filter(d => d.status === 'done').length;
+    const isCurrent = s.key === project.currentStage;
+    const isDone = s.key < project.currentStage;
+    const tagClass = isCurrent ? 'current' : (isDone ? 'done' : '');
+
+    // Find fee proposal stages that map to this RIBA stage
+    const fpStages = (project.feeProposal && project.feeProposal.stages)
+      ? project.feeProposal.stages.filter(fs => fs.enabled && fs.ribaStage === s.key)
+      : [];
+
+    html += `<div class="stage-view" id="stage-${s.key}">
+      <div class="stage-view-head">
+        <h2><span class="stage-tag ${tagClass}">STAGE ${s.num}</span> ${s.name}</h2>
+        <div class="stage-actions">
+          <div class="stage-progress-summary" style="margin-right:14px;">
+            <span><span class="num">${actionsDone}/${stage.actions.length}</span> actions</span>
+            <span><span class="num">${delivDone}/${stage.deliverables.length}</span> deliverables</span>
+          </div>
+          ${isCurrent ? `<button class="gen-report-btn" onclick="openReport(${s.key})">Generate Stage ${s.num} Report</button>` : ''}
+          ${isCurrent ? `<button class="advance-stage-btn" onclick="advanceStage()">Advance to Stage ${s.key + 1} →</button>` : ''}
+        </div>
+      </div>
+      ${fpStages.length > 0 ? `<div class="card" style="background:#fafaf6;border-left:3px solid #c8a96e;margin-bottom:16px;">
+        <div style="padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+          <div>
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#8a7240;font-weight:700;margin-bottom:3px;">From Fee Proposal &middot; planned for this stage</div>
+            ${fpStages.map(fs => `<div style="font-size:13px;margin-top:4px;"><strong>${escape(fs.label)}</strong>: ${fs.durationMonths} months &middot; <strong>${fs.totalDays} days</strong> (Dir ${fs.days.director} / Sen ${fs.days.senior} / Arch ${fs.days.architect} / Asst ${fs.days.assistant}) &middot; <strong>£${Math.round(fs.fee).toLocaleString()}</strong></div>`).join('')}
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#8a7240;font-weight:700;margin-bottom:3px;">Stage total</div>
+            <div style="font-size:20px;font-weight:700;color:#1a1a1a;">£${Math.round(fpStages.reduce((sum,fs)=>sum+fs.fee, 0)).toLocaleString()}</div>
+            <div style="font-size:11px;color:var(--muted);">${fpStages.reduce((sum,fs)=>sum+fs.totalDays, 0)} planned days</div>
+          </div>
+        </div>
+      </div>` : ''}
+      ${stage.actions.length === 0 ? '<div class="empty-state"><div class="icon">□</div>No actions defined for this stage yet.</div>' : ''}
+      ${stage.actions.length > 0 ? `<div class="card primary-card">
+        <div class="card-head"><h3><span class="primary-badge">PRIMARY</span> Project Management Actions</h3><span class="source">from Google Sheet</span></div>
+        <table>
+          <thead><tr><th style="width:65%">Action</th><th>Status</th></tr></thead>
+          <tbody>
+            ${stage.actions.map((a, i) => `<tr><td><span class="status-dot status-${a.status}" onclick="cycleAction(${s.key}, '${a.id}')"></span><span class="item-num">${i+1}.</span>${escape(a.text)}</td><td>${statusLabel(a.status)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : ''}
+      ${stage.deliverables.length > 0 ? `<div class="card">
+        <div class="card-head"><h3>Deliverables</h3><span class="source">from WorkflowMAXXER</span></div>
+        <table>
+          <thead><tr><th style="width:65%">Deliverable</th><th>Status</th></tr></thead>
+          <tbody>
+            ${stage.deliverables.map(d => `<tr><td><span class="status-dot status-${d.status}" onclick="cycleDeliv(${s.key}, '${d.id}')"></span>${escape(d.text)}</td><td>${statusLabel(d.status)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : ''}
+    </div>`;
+  });
+
+  // Lessons
+  html += `<div class="stage-view" id="stage-lessons">
+    <div style="background:linear-gradient(135deg,#f1ecf7 0%,#e4f0f9 100%);border:1px solid #d8c5ea;padding:18px 22px;border-radius:8px;margin-bottom:18px;">
+      <h3 style="font-size:14px;font-weight:600;margin-bottom:3px;color:#4a2879;">Capture lessons as you go</h3>
+      <p style="font-size:12px;color:#6b4a8e;">When pushed up, lessons feed back into WorkflowMAXXER and inform future fee proposals, programme buffers and project setups.</p>
+    </div>
+    <div class="card">
+      <div class="add-row">
+        <input type="text" id="new-lesson-input" placeholder="Type a lesson learned and press Enter…" onkeydown="if(event.key==='Enter') addLesson();">
+        <button onclick="addLesson()">+ Add Lesson</button>
+      </div>
+    </div>
+    ${project.lessons.length === 0 ? '<div class="empty-state"><div class="icon">☀</div>No lessons captured yet on this project.</div>' : project.lessons.map(l => `<div class="card" style="padding:18px 22px;${l.pushed ? 'border-left:3px solid var(--green);' : ''}">
+      <div style="font-size:14px;font-weight:600;margin-bottom:6px;">${escape(l.text)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;padding-top:10px;border-top:1px solid var(--line);margin-top:10px;">
+        <span style="color:var(--muted);">Added ${new Date(l.createdAt).toLocaleDateString()}</span>
+        ${l.pushed ? '<span style="color:var(--green);font-weight:500;">✓ Pushed to WorkflowMAXXER</span>' : `<button class="btn" style="padding:5px 11px;font-size:11px;border:1px solid var(--ink);" onclick="pushLesson('${l.id}')">↑ Push to WorkflowMAXXER</button>`}
+      </div>
+    </div>`).join('')}
+  </div>`;
+
+  html += `<footer>Data stored in your browser (localStorage) · Persists across page reloads · Same browser/device only</footer>`;
+
+  document.getElementById('main').innerHTML = html;
+
+  // Set initial active stage
+  showStage(project.currentStage);
+}
+
+function escape(s){
+  if(s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function statusLabel(s){
+  return { done:'<span class="pill pill-green">Done</span>', progress:'<span class="pill pill-amber">In progress</span>', awaiting:'<span class="pill pill-amber">Awaiting</span>', empty:'<span class="pill pill-grey">Not started</span>' }[s];
+}
+
+// ============ Interactions ============
+function showStage(n){
+  document.querySelectorAll('.stage-view').forEach(el => el.classList.remove('active'));
+  const view = document.getElementById('stage-' + n);
+  if(view) view.classList.add('active');
+  document.querySelectorAll('.stage-tab').forEach(el => el.classList.remove('active'));
+  const tab = document.querySelector(`.stage-tab[data-stage="${n}"]`);
+  if(tab) tab.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function cycleAction(stage, actionId){
+  const p = AL.get(project.id);
+  const action = p.stages[stage].actions.find(a => a.id === actionId);
+  action.status = statusOrder(action.status);
+  AL.update(p.id, { stages: p.stages });
+  render();
+}
+
+function cycleDeliv(stage, delivId){
+  const p = AL.get(project.id);
+  const deliv = p.stages[stage].deliverables.find(d => d.id === delivId);
+  deliv.status = statusOrder(deliv.status);
+  AL.update(p.id, { stages: p.stages });
+  render();
+}
+
+function advanceStage(){
+  if(!confirm(`Advance ${project.name} to Stage ${project.currentStage + 1}? This marks Stage ${project.currentStage} complete.`)) return;
+  const newStage = Math.min(project.currentStage + 1, 7);
+  AL.update(project.id, { currentStage: newStage });
+  showToast(`Advanced to Stage ${newStage}`);
+  setTimeout(() => render(), 400);
+}
+
+function addLesson(){
+  const input = document.getElementById('new-lesson-input');
+  const text = input.value.trim();
+  if(!text) return;
+  const p = AL.get(project.id);
+  p.lessons.push({ id: 'l-' + Date.now(), text, createdAt: new Date().toISOString(), pushed: false, stage: project.currentStage });
+  AL.update(p.id, { lessons: p.lessons });
+  input.value = '';
+  showToast('Lesson captured');
+  render();
+  showStage('lessons');
+}
+
+function pushLesson(lessonId){
+  const p = AL.get(project.id);
+  const lesson = p.lessons.find(l => l.id === lessonId);
+  lesson.pushed = true;
+  AL.update(p.id, { lessons: p.lessons });
+  showToast('Pushed to WorkflowMAXXER. Will inform future fee proposals.');
+  render();
+  showStage('lessons');
+}
+
+// Report modal
+function openReport(stage){
+  const stageName = STAGES.find(s => s.key === stage).name;
+  const stageNum = STAGES.find(s => s.key === stage).num;
+  document.getElementById('report-title').textContent = `Generate Stage ${stageNum} Report — ${project.name}`;
+  const s = project.stages[stage];
+  const actionsDone = s.actions.filter(a => a.status === 'done').length;
+  const delivDone = s.deliverables.filter(d => d.status === 'done').length;
+  const outstanding = s.actions.filter(a => a.status !== 'done').map(a => '<li>' + escape(a.text) + '</li>').join('');
+  const overdueDeliv = s.deliverables.filter(d => d.status !== 'done').map(d => '<li>' + escape(d.text) + '</li>').join('');
+
+  document.getElementById('report-body').innerHTML = `
+    <div class="report-sources"><strong>✓ Pulled from:</strong> Project brief · Stage ${stageNum} action list · Lessons · Project setup data</div>
+    <div class="report-preview">
+      <h4>${escape(project.name)} — Stage ${stageNum} Report</h4>
+      <em style="color:var(--muted);">DRAFT · auto-generated ${new Date().toLocaleDateString()} · for ${project.lead || 'lead'} review</em>
+
+      <h4>1. Executive Summary</h4>
+      <ul>
+        <li>Stage ${stageNum} progress: ${actionsDone}/${s.actions.length} actions complete, ${delivDone}/${s.deliverables.length} deliverables complete.</li>
+        <li>Client: ${escape(project.client || '—')}.</li>
+      </ul>
+
+      <h4>2. Brief Reconfirmation</h4>
+      <ul><li>${escape(project.brief || 'No brief captured.')}</li></ul>
+
+      <h4>3. Cost &amp; Procurement</h4>
+      <ul>
+        <li>Target cost: £${(project.targetCost || 0).toLocaleString()}.</li>
+        <li>Procurement: ${escape(project.procurement || '—')}.</li>
+        <li>Fee: £${(project.fee || 0).toLocaleString()} · ${project.billed || 0}% billed.</li>
+      </ul>
+
+      ${outstanding ? `<h4>4. Outstanding Actions</h4><ul>${outstanding}</ul>` : ''}
+      ${overdueDeliv ? `<h4>5. Outstanding Deliverables</h4><ul>${overdueDeliv}</ul>` : ''}
+      ${project.lessons.length > 0 ? `<h4>6. Lessons Captured at this Stage</h4><ul>${project.lessons.map(l => '<li>' + escape(l.text) + '</li>').join('')}</ul>` : ''}
+    </div>
+  `;
+  document.getElementById('report-modal').classList.add('active');
+}
+function closeReport(){ document.getElementById('report-modal').classList.remove('active'); }
+
+function showToast(msg){
+  document.getElementById('toast-msg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('active');
+  setTimeout(() => t.classList.remove('active'), 3500);
+}
+
+// Close modal on backdrop click
+document.addEventListener('click', e => {
+  if(e.target.classList && e.target.classList.contains('modal-overlay')) e.target.classList.remove('active');
+});
+
+// Init
+render();
+</script>
+
+<style>
+  .agents-sidebar{position:fixed;right:0;top:62px;bottom:0;width:320px;background:#fff;border-left:1px solid var(--line);z-index:40;transform:translateX(0);transition:transform 0.25s;overflow-y:auto;box-shadow:-2px 0 12px rgba(0,0,0,0.04);}
+  .agents-sidebar.collapsed{transform:translateX(290px);}
+  .agents-sidebar-toggle{position:absolute;left:-30px;top:14px;width:30px;height:34px;background:var(--ink);color:#fff;border-radius:6px 0 0 6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;border:none;font-family:inherit;}
+  .agents-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);color:#fff;}
+  .agents-head h3{font-size:13px;font-weight:600;letter-spacing:-0.01em;}
+  .agents-head .agents-count{font-size:11px;color:#a0a0a0;}
+  .agents-section-head{padding:12px 18px 6px;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+  .agent-row{padding:11px 18px;border-bottom:1px solid #f3f3f3;display:flex;align-items:flex-start;gap:10px;font-size:12px;}
+  .agent-row:last-child{border-bottom:none;}
+  .agent-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}
+  .agent-icon.email{background:#fce8e6;color:#a23529;}
+  .agent-icon.calendar{background:var(--blue-bg);color:var(--blue);}
+  .agent-icon.minutes{background:var(--green-bg);color:var(--green);}
+  .agent-icon.status{background:var(--amber-bg);color:var(--amber);}
+  .agent-icon.lessons{background:var(--purple-bg, #f1ecf7);color:#6f3da6;}
+  .agent-body{flex:1;line-height:1.45;}
+  .agent-body strong{font-size:12px;font-weight:600;color:var(--ink);display:block;}
+  .agent-body .agent-meta{color:var(--muted);font-size:11px;margin-top:1px;}
+  .agent-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:10px;animation:agpulse 2s infinite;}
+  @keyframes agpulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+  .scan-btn{background:var(--ink);color:#fff;border:none;padding:4px 10px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;text-transform:uppercase;letter-spacing:0.04em;}
+  .activity-row{padding:10px 18px;border-bottom:1px solid #f3f3f3;display:flex;gap:10px;font-size:12px;line-height:1.45;}
+  .activity-row:last-child{border-bottom:none;}
+  .activity-icon-mini{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;margin-top:1px;}
+  .activity-body-mini{flex:1;}
+  .activity-body-mini .activity-title{font-weight:500;color:var(--ink);}
+  .activity-body-mini .activity-context{color:var(--muted);font-size:11px;margin-top:1px;}
+  @media (max-width:1100px){.agents-sidebar{display:none;}}
+</style>
+<script>
+function buildAgentsSidebar(projectContext){
+  const sidebar = document.createElement('div');
+  sidebar.className = 'agents-sidebar';
+  sidebar.id = 'agents-sidebar';
+  const ctx = projectContext || 'all projects';
+  sidebar.innerHTML = `<button class="agents-sidebar-toggle" onclick="toggleAgentsSidebar()">&#9776;</button>
+    <div class="agents-head"><h3>&#9889; AI Agents</h3><span class="agents-count">5 running</span></div>
+    <div class="agents-section-head"><span>Active Agents</span><button class="scan-btn" onclick="runAgentScan(event)">Scan now</button></div>
+    <div>
+      <div class="agent-row"><div class="agent-icon email">&#9993;</div><div class="agent-body"><strong>Email Scanner</strong><div class="agent-meta">Watching Gmail &middot; 3 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon calendar">&#128197;</div><div class="agent-body"><strong>Calendar Watcher</strong><div class="agent-meta">Project meetings &middot; 2 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon minutes">&#9998;</div><div class="agent-body"><strong>Minutes Reader</strong><div class="agent-meta">Otter / Fireflies &middot; 1 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon status">&#128200;</div><div class="agent-body"><strong>Status Updater</strong><div class="agent-meta">CMap billing / hours &middot; live</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon lessons">&#9670;</div><div class="agent-body"><strong>Lesson Spotter</strong><div class="agent-meta">AI flagging insights &middot; 1 pending</div></div><div class="agent-dot"></div></div>
+    </div>
+    <div class="agents-section-head" style="border-top:1px solid var(--line);margin-top:6px;">Recent Activity &middot; ${ctx}</div>
+    <div id="activity-list">
+      <div class="activity-row"><div class="activity-icon-mini" style="background:#fce8e6;color:#a23529;">&#9993;</div><div class="activity-body-mini"><div class="activity-title">Pre-app feedback from LB Southwark</div><div class="activity-context">Tanner Street &middot; 2 min ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--green-bg);color:var(--green);">&#9998;</div><div class="activity-body-mini"><div class="activity-title">Client confirmed timber cladding</div><div class="activity-context">Tanner Street &middot; 14h ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--purple-bg, #f1ecf7);color:#6f3da6;">&#9670;</div><div class="activity-body-mini"><div class="activity-title">Risk flag &mdash; billing ahead</div><div class="activity-context">Tanner Street &middot; 2d ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--blue-bg);color:var(--blue);">&#128197;</div><div class="activity-body-mini"><div class="activity-title">Site meeting Thursday 10am</div><div class="activity-context">Hackney Wick &middot; 1d ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:#fce8e6;color:#a23529;">&#9993;</div><div class="activity-body-mini"><div class="activity-title">BC plans approval received</div><div class="activity-context">Hackney Wick &middot; 2d ago</div></div></div>
+    </div>`;
+  document.body.appendChild(sidebar);
+  if(window.innerWidth < 1300) sidebar.classList.add('collapsed');
+}
+function toggleAgentsSidebar(){document.getElementById('agents-sidebar').classList.toggle('collapsed');}
+function runAgentScan(e){const btn=e.target;btn.textContent='Scanning…';btn.disabled=true;setTimeout(()=>{const list=document.getElementById('activity-list');const r=document.createElement('div');r.className='activity-row';r.style.background='var(--green-bg)';r.innerHTML='<div class="activity-icon-mini" style="background:#fff;color:var(--green);">&#10003;</div><div class="activity-body-mini"><div class="activity-title">Scan complete &mdash; no new items</div><div class="activity-context">All projects &middot; just now</div></div>';list.insertBefore(r,list.firstChild);btn.textContent='Scan now';btn.disabled=false;setTimeout(()=>r.style.background='',2000);},1200);}
+buildAgentsSidebar();
+</script>
+
+</body>
+</html>

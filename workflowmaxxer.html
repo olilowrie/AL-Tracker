@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WorkflowMAXXER · AL Project System</title>
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --muted:#6b6b6b;
+    --line:#e5e5e5;
+    --bg:#fafafa;
+    --green:#1a7a3e;
+    --green-bg:#e8f5ec;
+    --blue:#1c6aa3;
+    --blue-bg:#e4f0f9;
+    --amber:#b8730d;
+    --amber-bg:#fdf2e0;
+    --red:#b02a37;
+    --red-bg:#fbeaec;
+    --purple:#6f3da6;
+    --purple-bg:#f1ecf7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* === Unified Site Header === */
+  .site-header{
+    background:#fff;
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    z-index:50;
+  }
+  .site-nav{
+    max-width:1400px;
+    margin:0 auto;
+    padding:14px 40px;
+    display:flex;
+    align-items:center;
+    gap:32px;
+  }
+  .brand-link{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    text-decoration:none;
+    color:var(--ink);
+  }
+  .brand-link svg{width:32px;height:32px;}
+  .brand-text{
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:0.02em;
+    line-height:1.15;
+  }
+  .brand-text span{
+    display:block;
+    color:var(--muted);
+    font-weight:400;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    margin-top:1px;
+  }
+  .main-nav{
+    flex:1;
+    display:flex;
+    gap:4px;
+    margin-left:16px;
+  }
+  .main-nav a{
+    color:var(--muted);
+    text-decoration:none;
+    font-size:14px;
+    font-weight:500;
+    padding:8px 14px;
+    border-radius:6px;
+    transition:all 0.15s;
+  }
+  .main-nav a:hover{color:var(--ink);background:#f5f5f5;}
+  .main-nav a.active{color:var(--ink);background:#f0f0f0;}
+  .user-avatar{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:var(--ink);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    font-weight:600;
+  }
+
+  main{max-width:1400px;margin:0 auto;padding:32px 40px;}
+
+  .page-title{
+    font-size:30px;
+    font-weight:600;
+    letter-spacing:-0.02em;
+    margin-bottom:6px;
+  }
+  .page-sub{
+    color:var(--muted);
+    font-size:15px;
+    margin-bottom:28px;
+  }
+
+  /* Hero card */
+  .hero-card{
+    background:linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+    color:#fff;
+    border-radius:10px;
+    padding:32px;
+    margin-bottom:24px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:24px;
+  }
+  .hero-card h2{font-size:22px;font-weight:600;margin-bottom:8px;letter-spacing:-0.01em;}
+  .hero-card p{color:#c5c5c5;font-size:14px;max-width:560px;}
+  .hero-cta{
+    background:#fff;
+    color:var(--ink);
+    border:none;
+    padding:14px 24px;
+    border-radius:8px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:inherit;
+    white-space:nowrap;
+  }
+
+  /* Grid layouts */
+  .two-col{display:grid;grid-template-columns:2fr 1fr;gap:24px;}
+
+  /* Card */
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    margin-bottom:20px;
+    overflow:hidden;
+  }
+  .card-head{
+    padding:18px 24px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .card-head h3{font-size:15px;font-weight:600;}
+  .card-head .sub{color:var(--muted);font-size:12px;}
+
+  table{width:100%;border-collapse:collapse;}
+  thead th{
+    text-align:left;
+    padding:10px 14px;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--muted);
+    font-weight:600;
+    background:#fafafa;
+    border-bottom:1px solid var(--line);
+  }
+  td{
+    padding:12px 14px;
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+  }
+  td:first-child{padding-left:24px;}
+  td:last-child{padding-right:24px;}
+  tr:last-child td{border-bottom:none;}
+
+  .proj-name{font-weight:600;}
+  .proj-meta{color:var(--muted);font-size:12px;margin-top:2px;}
+
+  /* Pill */
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:3px 9px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:500;
+  }
+  .pill::before{content:"";width:5px;height:5px;border-radius:50%;display:inline-block;}
+  .pill-green{background:var(--green-bg);color:var(--green);}
+  .pill-green::before{background:var(--green);}
+  .pill-amber{background:var(--amber-bg);color:var(--amber);}
+  .pill-amber::before{background:var(--amber);}
+  .pill-blue{background:var(--blue-bg);color:var(--blue);}
+  .pill-blue::before{background:var(--blue);}
+  .pill-grey{background:#f0f0f0;color:var(--muted);}
+  .pill-grey::before{background:var(--muted);}
+
+  /* Lesson influence card */
+  .influence-list{padding:0;}
+  .influence-row{
+    padding:14px 22px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+  }
+  .influence-row:last-child{border-bottom:none;}
+  .influence-icon{
+    width:30px;
+    height:30px;
+    background:var(--purple-bg);
+    color:var(--purple);
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+    flex-shrink:0;
+    font-weight:700;
+  }
+  .influence-body{flex:1;font-size:13px;line-height:1.5;}
+  .influence-body strong{color:var(--ink);}
+  .influence-body .lesson-src{color:var(--muted);font-size:11px;margin-top:3px;display:block;}
+
+  /* Quick stats */
+  .stats-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+    margin-bottom:24px;
+  }
+  .stat{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:18px;
+  }
+  .stat-label{
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin-bottom:6px;
+  }
+  .stat-value{
+    font-size:26px;
+    font-weight:600;
+    letter-spacing:-0.02em;
+  }
+  .stat-sub{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:2px;
+  }
+
+  /* Template grid */
+  .template-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+    padding:18px;
+  }
+  .template-card{
+    background:#fafafa;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px;
+    cursor:pointer;
+    transition:all 0.15s;
+  }
+  .template-card:hover{
+    background:#fff;
+    border-color:var(--ink);
+    box-shadow:0 4px 12px rgba(0,0,0,0.04);
+  }
+  .template-card h4{font-size:13px;font-weight:600;margin-bottom:6px;}
+  .template-card p{font-size:12px;color:var(--muted);line-height:1.4;}
+  .template-card .badge{
+    margin-top:10px;
+    font-size:10px;
+    color:var(--green);
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+  }
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 20px;}
+
+  @media (max-width:900px){
+    .two-col{grid-template-columns:1fr;}
+    .stats-grid{grid-template-columns:1fr;}
+    .template-grid{grid-template-columns:1fr;}
+    .main-nav{display:none;}
+    main{padding:20px;}
+    .site-nav{padding:14px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ UNIFIED SITE NAV ============ -->
+<header class="site-header">
+  <div class="site-nav">
+    <a href="dashboard.html" class="brand-link">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 20 80 L 50 20 L 80 80" stroke="#0a0a0a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="35" y1="55" x2="65" y2="55" stroke="#0a0a0a" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        Ackroyd Lowrie
+        <span>Project System</span>
+      </div>
+    </a>
+    <nav class="main-nav">
+      <a href="workflowmaxxer.html" class="active">Fee Proposal</a>
+      <a href="briefer.html">Briefer</a>
+      <a href="dashboard.html">Project Management</a>
+      <a href="lessons.html">Lessons Learned</a>
+    </nav>
+    <div class="user-avatar">OL</div>
+  </div>
+</header>
+
+<main>
+  <h1 class="page-title">Fee Proposal</h1>
+  <p class="page-sub">From site analysis to signed fee. Three tools that build on each other and feed the project management tracker.</p>
+
+  <!-- Three-step hub -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px;">
+    <a href="site-maxxer.html" style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;text-decoration:none;color:var(--ink);transition:all 0.15s;display:block;" onmouseover="this.style.borderColor='var(--ink)';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.06)';" onmouseout="this.style.borderColor='var(--line)';this.style.boxShadow='none';">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+        <div style="width:42px;height:42px;background:#0a0a0a;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;">&#128205;</div>
+        <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:700;">Step 1</span>
+      </div>
+      <h3 style="font-size:16px;font-weight:600;margin-bottom:4px;">Site Analysis</h3>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5;">SiteMAXXER — address search, planning constraints, conservation area, listed status, flood, TPOs, LPA policies.</p>
+      <div style="margin-top:14px;font-size:11px;font-weight:600;color:var(--blue);">Open SiteMAXXER &rarr;</div>
+    </a>
+
+    <a href="fee-tool.html" style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;text-decoration:none;color:var(--ink);transition:all 0.15s;display:block;" onmouseover="this.style.borderColor='var(--ink)';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.06)';" onmouseout="this.style.borderColor='var(--line)';this.style.boxShadow='none';">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+        <div style="width:42px;height:42px;background:#c8a96e;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;">&pound;</div>
+        <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:700;">Step 2</span>
+      </div>
+      <h3 style="font-size:16px;font-weight:600;margin-bottom:4px;">Fee Proposal Builder</h3>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5;">AL Fee Tool — stage-by-stage scope, per-role day allocation, fee calculation, DRM export, benchmarking.</p>
+      <div style="margin-top:14px;font-size:11px;font-weight:600;color:var(--amber);">Open Fee Tool &rarr;</div>
+    </a>
+
+    <button onclick="openWizard()" style="background:#0a0a0a;color:#fff;border:none;border-radius:10px;padding:24px;text-align:left;cursor:pointer;font-family:inherit;transition:all 0.15s;" onmouseover="this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+        <div style="width:42px;height:42px;background:rgba(255,255,255,0.15);color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;">+</div>
+        <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#a0a0a0;font-weight:700;">Step 3</span>
+      </div>
+      <h3 style="font-size:16px;font-weight:600;margin-bottom:4px;color:#fff;">Create Project</h3>
+      <p style="font-size:12px;color:#c5c5c5;line-height:1.5;">Once fee is agreed, run the 4-step wizard. Creates project, seeds tracker, sets up CMap &amp; Egnyte, briefer ready.</p>
+      <div style="margin-top:14px;font-size:11px;font-weight:600;color:#fff;">Start wizard &rarr;</div>
+    </button>
+  </div>
+
+  <!-- Quick "New Project" CTA for skipping site/fee analysis -->
+  <div style="background:#fafafa;border:1px solid var(--line);border-radius:8px;padding:14px 20px;margin-bottom:24px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;">
+    <div>Already done site analysis &amp; fee proposal elsewhere? <strong style="color:var(--ink);">Skip straight to creating the project.</strong></div>
+    <button onclick="openWizard()" style="background:#fff;color:var(--ink);border:1px solid var(--ink);padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">+ Quick New Project</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="stat-label">Active fee proposals</div>
+      <div class="stat-value">3</div>
+      <div class="stat-sub">2 with client, 1 in draft</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Won this quarter</div>
+      <div class="stat-value">&pound;428k</div>
+      <div class="stat-sub">across 4 wins</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Lessons applied to templates</div>
+      <div class="stat-value">5</div>
+      <div class="stat-sub">of 9 captured studio-wide</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+
+      <!-- Active fee proposals -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Active fee proposals</h3>
+          <span class="sub">click to open</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36%">Project</th>
+              <th>Client</th>
+              <th>Stage</th>
+              <th>Fee est.</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="proj-name">Kensal Rise Mews</div>
+                <div class="proj-meta">7 townhouses &middot; Stage 0&ndash;4</div>
+              </td>
+              <td>Kensal Rise Homes Ltd</td>
+              <td>Drafting</td>
+              <td>&pound;215,000</td>
+              <td><span class="pill pill-amber">With client</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="proj-name">Deptford Wharf Studios</div>
+                <div class="proj-meta">14 maker units + cafe &middot; Stage 0&ndash;5</div>
+              </td>
+              <td>Wharf Ventures</td>
+              <td>Drafting</td>
+              <td>&pound;312,000</td>
+              <td><span class="pill pill-amber">With client</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="proj-name">Camberwell Garage</div>
+                <div class="proj-meta">Workshop conversion &middot; Stage 0&ndash;3</div>
+              </td>
+              <td>Camberwell Holdings</td>
+              <td>Internal draft</td>
+              <td>&pound;78,500</td>
+              <td><span class="pill pill-grey">Draft</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Fee templates -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Fee templates</h3>
+          <span class="sub">Lessons-baked-in</span>
+        </div>
+        <div class="template-grid">
+          <div class="template-card">
+            <h4>Residential &mdash; New Build</h4>
+            <p>Conservation area variant &middot; Stage 0&ndash;5</p>
+            <div class="badge">3 lessons applied</div>
+          </div>
+          <div class="template-card">
+            <h4>Mixed-Use &mdash; Refurb</h4>
+            <p>Listed-adjacent variant &middot; Stage 0&ndash;4</p>
+            <div class="badge">4 lessons applied</div>
+          </div>
+          <div class="template-card">
+            <h4>Maker / Light Industrial</h4>
+            <p>Power load &amp; acoustic uplifts baked in</p>
+            <div class="badge">3 lessons applied</div>
+          </div>
+          <div class="template-card">
+            <h4>Apartments &mdash; New Build</h4>
+            <p>ISO 19650 + amenity calcs (Atrium template)</p>
+            <div class="badge">2 lessons applied</div>
+          </div>
+          <div class="template-card">
+            <h4>Pre-application only</h4>
+            <p>Stage 1 feasibility + pre-app</p>
+            <div class="badge">1 lesson applied</div>
+          </div>
+          <div class="template-card">
+            <h4>+ New template</h4>
+            <p style="opacity:0.6">Define a new project type</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DRMs recently generated -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Recently generated DRMs</h3>
+          <span class="sub">Design Responsibility Matrices</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:42%">DRM</th>
+              <th>Project</th>
+              <th>Generated</th>
+              <th>Service Level</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>DRM_Hackney_Wick_Studios.xlsx</strong></td>
+              <td>Hackney Wick Studios</td>
+              <td>22 Oct 2025</td>
+              <td>Gold &middot; Traditional</td>
+            </tr>
+            <tr>
+              <td><strong>DRM_Tanner_Street.xlsx</strong></td>
+              <td>Tanner Street Mixed-Use</td>
+              <td>22 Jan 2026</td>
+              <td>Silver &middot; Traditional</td>
+            </tr>
+            <tr>
+              <td><strong>DRM_Atrium_Apartments.xlsx</strong></td>
+              <td>Atrium Apartments (1324)</td>
+              <td>14 Apr 2026</td>
+              <td>Gold &middot; D&amp;B</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div>
+
+      <!-- Lessons influencing -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Lessons influencing new proposals</h3>
+          <span class="sub">live</span>
+        </div>
+        <div class="influence-list">
+          <div class="influence-row">
+            <div class="influence-icon">&#9788;</div>
+            <div class="influence-body">
+              Conservation-area residential templates now budget <strong>+25-35% heritage consultant fee</strong> when buildings are listed-adjacent.
+              <span class="lesson-src">From AL-2418 Tanner Street &middot; pushed 18 Feb</span>
+            </div>
+          </div>
+          <div class="influence-row">
+            <div class="influence-icon">&#9788;</div>
+            <div class="influence-body">
+              Maker / light-industrial MEP scope auto-includes <strong>12-18 kVA per unit power loads</strong> and DNO timing risk warning.
+              <span class="lesson-src">From AL-2402 Hackney Wick &middot; pushed 2 Feb</span>
+            </div>
+          </div>
+          <div class="influence-row">
+            <div class="influence-icon">&#9788;</div>
+            <div class="influence-body">
+              All projects with any tenant uses, workshops or amplified noise now propose <strong>acoustician at Stage 2</strong> not Stage 4.
+              <span class="lesson-src">From AL-2402 Hackney Wick &middot; pushed 4 Nov</span>
+            </div>
+          </div>
+          <div class="influence-row">
+            <div class="influence-icon">&#9788;</div>
+            <div class="influence-body">
+              Southwark planning programmes default to <strong>4 weeks for pre-app</strong> (not the published 3).
+              <span class="lesson-src">From AL-2418 Tanner Street &middot; pushed 5 Mar</span>
+            </div>
+          </div>
+          <div class="influence-row">
+            <div class="influence-icon">&#9788;</div>
+            <div class="influence-body">
+              Spring projects with older fabric: <strong>auto-alert that ecology / bat surveys must be commissioned May-Sept</strong>.
+              <span class="lesson-src">From AL-2418 Tanner Street &middot; pushed 14 Mar</span>
+            </div>
+          </div>
+          <div class="influence-row">
+            <div class="influence-icon">&#9788;</div>
+            <div class="influence-body">
+              Wick Lane / Fish Island CA projects: pre-app pack must include <strong>articulated industrial bay rhythms</strong>.
+              <span class="lesson-src">From AL-2402 Hackney Wick &middot; pushed 28 Nov</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick links -->
+      <div class="card">
+        <div class="card-head"><h3>Quick links</h3></div>
+        <div style="padding:8px 0;">
+          <a href="lessons.html" style="display:block;padding:11px 22px;font-size:13px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);">&rarr; View full Lessons Library</a>
+          <a href="dashboard.html" style="display:block;padding:11px 22px;font-size:13px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);">&rarr; Director Dashboard</a>
+          <a href="#" style="display:block;padding:11px 22px;font-size:13px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);">&rarr; CMap integration settings</a>
+          <a href="#" style="display:block;padding:11px 22px;font-size:13px;color:var(--ink);text-decoration:none;">&rarr; Egnyte folder templates</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    WorkflowMAXXER &middot; sets up CMap, Egnyte folders, fee proposals, DRMs, and project tracker &middot; lessons learned feed back here automatically
+  </footer>
+</main>
+
+<!-- ============ WIZARD MODAL ============ -->
+<div id="wizard-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:40px 20px;overflow-y:auto;">
+  <div style="background:#fff;border-radius:12px;max-width:680px;width:100%;box-shadow:0 25px 60px rgba(0,0,0,0.3);overflow:hidden;">
+    <div style="padding:24px 28px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:600;margin-bottom:4px;">Step <span id="wiz-step">1</span> of 4</div>
+        <h2 id="wiz-title" style="font-size:20px;font-weight:600;letter-spacing:-0.01em;">Project Basics</h2>
+        <p id="wiz-sub" style="font-size:13px;color:var(--muted);margin-top:4px;">The briefer agent will use these to set up CMap, Egnyte, and seed the tracker.</p>
+      </div>
+      <button onclick="closeWizard()" style="background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer;padding:0 6px;line-height:1;">&times;</button>
+    </div>
+    <div id="wiz-progress" style="height:3px;background:#f0f0f0;"><div id="wiz-bar" style="height:100%;background:var(--ink);width:25%;transition:width 0.3s;"></div></div>
+    <div id="wiz-body" style="padding:24px 28px;"></div>
+    <div style="padding:16px 28px;border-top:1px solid var(--line);background:#fafafa;display:flex;justify-content:space-between;align-items:center;">
+      <button id="wiz-back" onclick="wizBack()" style="padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;visibility:hidden;">&larr; Back</button>
+      <button id="wiz-next" onclick="wizNext()" style="padding:8px 18px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:var(--ink);color:#fff;font-family:inherit;">Next &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:14px 20px;border-radius:8px;font-size:13px;box-shadow:0 10px 25px rgba(0,0,0,0.15);display:none;align-items:center;gap:10px;z-index:200;max-width:380px;">
+  <span style="color:#7fd99a;">&#10003;</span><span id="toast-msg"></span>
+</div>
+
+<script>
+// ============ State ============
+const AL = {
+  KEY: 'al_projects_v1',
+  load(){
+    let raw = localStorage.getItem(this.KEY);
+    if(!raw){ this.seed(); raw = localStorage.getItem(this.KEY); }
+    return JSON.parse(raw);
+  },
+  save(projects){ localStorage.setItem(this.KEY, JSON.stringify(projects)); },
+  add(project){ const projects = this.load(); projects.push(project); this.save(projects); },
+  seed(){
+    const seed = [
+      {id:'tanner-street', name:'Tanner Street Mixed-Use', client:'Bermondsey Estates Ltd', ref:'AL-2418', currentStage:3, lead:'SP', fee:186500, billed:72, trackerPct:45, daysVsPlan:8, flagged:true, complianceGaps:2, url:'project-tanner-street.html', isExample:true},
+      {id:'hackney-wick', name:'Hackney Wick Studios', client:'Wick Lane Developments', ref:'AL-2402', currentStage:4, lead:'JM', fee:242000, billed:65, trackerPct:68, daysVsPlan:-2, flagged:false, complianceGaps:0, url:'project-hackney-wick.html', isExample:true}
+    ];
+    localStorage.setItem(this.KEY, JSON.stringify(seed));
+  }
+};
+
+// ============ Wizard ============
+let wizState = { step:1, data:{} };
+
+const WIZ_STEPS = [
+  {
+    title: 'Project Basics',
+    sub: 'Site, client, name. The basics so the system knows what to set up.',
+    fields: [
+      {key:'name', label:'Project name', type:'text', placeholder:'e.g. Kensal Rise Mews', required:true},
+      {key:'client', label:'Client', type:'text', placeholder:'e.g. Kensal Rise Homes Ltd', required:true},
+      {key:'address', label:'Site address', type:'text', placeholder:'e.g. 42 Kensal Rise, London NW10 5XY'},
+      {key:'planningAuthority', label:'Planning authority', type:'text', placeholder:'e.g. LB Brent'}
+    ]
+  },
+  {
+    title: 'Scope &amp; Procurement',
+    sub: 'RIBA stages, procurement route, service level. Drives the fee template.',
+    fields: [
+      {key:'projectType', label:'Project type', type:'select', options:['Residential — New Build','Residential — Refurb','Mixed-Use — New Build','Mixed-Use — Refurb','Maker / Light Industrial','Apartments / Multi-unit','Pre-application only']},
+      {key:'stagesScope', label:'RIBA stages we are doing', type:'select', options:['Stage 0-1 (Feasibility / Pre-app only)','Stage 0-2 (up to Planning)','Stage 0-3 (up to Stage 3 Report)','Stage 0-4 (up to Technical / Tender)','Stage 0-5 (through to Construction)','Stage 0-7 (Full service)']},
+      {key:'procurement', label:'Procurement route', type:'select', options:['Traditional · JCT','Design &amp; Build · JCT','Construction Management','Single-stage tender','Two-stage tender','Negotiated']},
+      {key:'serviceLevel', label:'Service level', type:'select', options:['Bronze','Silver','Gold']}
+    ]
+  },
+  {
+    title: 'Team &amp; Budget',
+    sub: 'Who is leading, what is the rough cost target. Will inform fee proposal and resource allocation.',
+    fields: [
+      {key:'lead', label:'Project lead initials', type:'text', placeholder:'e.g. SP, JM, OL', required:true},
+      {key:'director', label:'Director sponsor', type:'select', options:['OL — Oliver Lowrie','DA — David Ackroyd']},
+      {key:'targetCost', label:'Target construction cost (&pound;)', type:'number', placeholder:'e.g. 6500000'},
+      {key:'fee', label:'Estimated AL fee (&pound;)', type:'number', placeholder:'e.g. 186500'}
+    ]
+  },
+  {
+    title: 'Review &amp; Confirm',
+    sub: 'On confirm, the system will: create the project, seed CMap, set up Egnyte folder structure, draft DRM, build tracker with all RIBA stage checklists pre-populated.',
+    review: true
+  }
+];
+
+function openWizard(){
+  wizState = { step:1, data:{} };
+  renderWiz();
+  document.getElementById('wizard-modal').style.display = 'flex';
+}
+
+function closeWizard(){
+  if(wizState.data.name || wizState.data.client){
+    if(!confirm('Discard this project setup?')) return;
+  }
+  document.getElementById('wizard-modal').style.display = 'none';
+}
+
+function renderWiz(){
+  const stepDef = WIZ_STEPS[wizState.step - 1];
+  document.getElementById('wiz-step').textContent = wizState.step;
+  document.getElementById('wiz-title').innerHTML = stepDef.title;
+  document.getElementById('wiz-sub').innerHTML = stepDef.sub;
+  document.getElementById('wiz-bar').style.width = (wizState.step * 25) + '%';
+  document.getElementById('wiz-back').style.visibility = wizState.step > 1 ? 'visible' : 'hidden';
+  document.getElementById('wiz-next').textContent = wizState.step === 4 ? 'Create Project &rarr;' : 'Next &rarr;';
+
+  if(stepDef.review){
+    const d = wizState.data;
+    document.getElementById('wiz-body').innerHTML = `
+      <div style="background:#fafafa;border:1px solid var(--line);border-radius:8px;padding:18px 22px;margin-bottom:14px;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:600;margin-bottom:10px;">Project</div>
+        <div style="font-size:16px;font-weight:600;margin-bottom:2px;">${escape(d.name || '—')}</div>
+        <div style="font-size:13px;color:var(--muted);">${escape(d.client || '—')}${d.address ? ' · ' + escape(d.address) : ''}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;">
+        <div><strong>Type:</strong> ${escape(d.projectType || '—')}</div>
+        <div><strong>Scope:</strong> ${escape(d.stagesScope || '—')}</div>
+        <div><strong>Procurement:</strong> ${escape(d.procurement || '—')}</div>
+        <div><strong>Service:</strong> ${escape(d.serviceLevel || '—')}</div>
+        <div><strong>Planning:</strong> ${escape(d.planningAuthority || '—')}</div>
+        <div><strong>Lead:</strong> ${escape(d.lead || '—')}</div>
+        <div><strong>Target cost:</strong> £${(parseFloat(d.targetCost) || 0).toLocaleString()}</div>
+        <div><strong>Fee:</strong> £${(parseFloat(d.fee) || 0).toLocaleString()}</div>
+      </div>
+      <div style="background:var(--green-bg);border-radius:8px;padding:14px 18px;margin-top:16px;font-size:13px;color:var(--green);">
+        <strong>&#10003; What happens on confirm:</strong>
+        <ul style="margin:8px 0 0 18px;color:#1d5e30;">
+          <li>Project added to Project Management dashboard</li>
+          <li>Tracker created with all RIBA stage checklists pre-populated</li>
+          <li>Lessons from similar projects applied to fee template</li>
+          <li>Briefer agent ready for Stage 0/1 kick-off questions</li>
+        </ul>
+      </div>
+    `;
+    return;
+  }
+
+  let html = '<div style="display:grid;gap:14px;">';
+  stepDef.fields.forEach(f => {
+    const val = wizState.data[f.key] || '';
+    html += `<div>
+      <label style="display:block;font-size:13px;font-weight:500;margin-bottom:5px;">${f.label}${f.required ? ' <span style="color:var(--red)">*</span>' : ''}</label>`;
+    if(f.type === 'select'){
+      html += `<select id="f-${f.key}" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:inherit;background:#fff;">
+        <option value="">— select —</option>
+        ${f.options.map(o => `<option value="${escape(o.replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' '))}" ${val === o.replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ') ? 'selected' : ''}>${o}</option>`).join('')}
+      </select>`;
+    } else {
+      html += `<input type="${f.type}" id="f-${f.key}" value="${escape(val)}" placeholder="${f.placeholder || ''}" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:inherit;">`;
+    }
+    html += `</div>`;
+  });
+  html += '</div>';
+  document.getElementById('wiz-body').innerHTML = html;
+}
+
+function wizBack(){
+  saveWizFields();
+  wizState.step = Math.max(1, wizState.step - 1);
+  renderWiz();
+}
+
+function wizNext(){
+  saveWizFields();
+  // Validate required fields
+  const stepDef = WIZ_STEPS[wizState.step - 1];
+  if(stepDef.fields){
+    for(const f of stepDef.fields){
+      if(f.required && !wizState.data[f.key]){
+        alert('Please fill in: ' + f.label);
+        return;
+      }
+    }
+  }
+  if(wizState.step < 4){
+    wizState.step++;
+    renderWiz();
+  } else {
+    createProject();
+  }
+}
+
+function saveWizFields(){
+  const stepDef = WIZ_STEPS[wizState.step - 1];
+  if(!stepDef.fields) return;
+  stepDef.fields.forEach(f => {
+    const el = document.getElementById('f-' + f.key);
+    if(el) wizState.data[f.key] = el.value;
+  });
+}
+
+function createProject(){
+  const d = wizState.data;
+  const id = 'al-' + Date.now();
+  const refNum = Math.floor(Math.random() * 900) + 100;
+  const project = {
+    id,
+    name: d.name,
+    client: d.client,
+    ref: 'AL-' + (2500 + refNum),
+    address: d.address || '',
+    planningAuthority: d.planningAuthority || '',
+    projectType: d.projectType || '',
+    stagesScope: d.stagesScope || '',
+    procurement: d.procurement || '',
+    serviceLevel: d.serviceLevel || '',
+    lead: d.lead || 'OL',
+    director: d.director || '',
+    targetCost: parseFloat(d.targetCost) || 0,
+    fee: parseFloat(d.fee) || 0,
+    billed: 0,
+    trackerPct: 0,
+    daysVsPlan: 0,
+    currentStage: 0,
+    flagged: false,
+    complianceGaps: 0,
+    url: 'tracker.html?id=' + id,
+    isExample: false,
+    createdAt: new Date().toISOString()
+  };
+  AL.add(project);
+  showToast('Project created! Redirecting to dashboard…');
+  setTimeout(() => {
+    window.location.href = 'dashboard.html?new=' + id;
+  }, 1000);
+}
+
+function escape(s){
+  if(s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function showToast(msg){
+  document.getElementById('toast-msg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.style.display = 'flex';
+  setTimeout(() => t.style.display = 'none', 4000);
+}
+
+// Click backdrop to close (with confirm)
+document.getElementById('wizard-modal').addEventListener('click', e => {
+  if(e.target.id === 'wizard-modal') closeWizard();
+});
+
+// Update stats with real data
+function updateStats(){
+  const projects = AL.load();
+  const newProjects = projects.filter(p => !p.isExample);
+  if(newProjects.length > 0){
+    document.querySelector('.stat .stat-value').textContent = 3 + newProjects.length;
+  }
+}
+updateStats();
+</script>
+<style>
+  .agents-sidebar{position:fixed;right:0;top:62px;bottom:0;width:320px;background:#fff;border-left:1px solid var(--line);z-index:40;transform:translateX(0);transition:transform 0.25s;overflow-y:auto;box-shadow:-2px 0 12px rgba(0,0,0,0.04);}
+  .agents-sidebar.collapsed{transform:translateX(290px);}
+  .agents-sidebar-toggle{position:absolute;left:-30px;top:14px;width:30px;height:34px;background:var(--ink);color:#fff;border-radius:6px 0 0 6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;border:none;font-family:inherit;}
+  .agents-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);color:#fff;}
+  .agents-head h3{font-size:13px;font-weight:600;letter-spacing:-0.01em;}
+  .agents-head .agents-count{font-size:11px;color:#a0a0a0;}
+  .agents-section-head{padding:12px 18px 6px;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+  .agent-row{padding:11px 18px;border-bottom:1px solid #f3f3f3;display:flex;align-items:flex-start;gap:10px;font-size:12px;}
+  .agent-row:last-child{border-bottom:none;}
+  .agent-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}
+  .agent-icon.email{background:#fce8e6;color:#a23529;}
+  .agent-icon.calendar{background:var(--blue-bg);color:var(--blue);}
+  .agent-icon.minutes{background:var(--green-bg);color:var(--green);}
+  .agent-icon.status{background:var(--amber-bg);color:var(--amber);}
+  .agent-icon.lessons{background:var(--purple-bg, #f1ecf7);color:#6f3da6;}
+  .agent-body{flex:1;line-height:1.45;}
+  .agent-body strong{font-size:12px;font-weight:600;color:var(--ink);display:block;}
+  .agent-body .agent-meta{color:var(--muted);font-size:11px;margin-top:1px;}
+  .agent-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:10px;animation:agpulse 2s infinite;}
+  @keyframes agpulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+  .scan-btn{background:var(--ink);color:#fff;border:none;padding:4px 10px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;text-transform:uppercase;letter-spacing:0.04em;}
+  .activity-row{padding:10px 18px;border-bottom:1px solid #f3f3f3;display:flex;gap:10px;font-size:12px;line-height:1.45;}
+  .activity-row:last-child{border-bottom:none;}
+  .activity-icon-mini{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;margin-top:1px;}
+  .activity-body-mini{flex:1;}
+  .activity-body-mini .activity-title{font-weight:500;color:var(--ink);}
+  .activity-body-mini .activity-context{color:var(--muted);font-size:11px;margin-top:1px;}
+  @media (max-width:1100px){.agents-sidebar{display:none;}}
+</style>
+<script>
+function buildAgentsSidebar(projectContext){
+  const sidebar = document.createElement('div');
+  sidebar.className = 'agents-sidebar';
+  sidebar.id = 'agents-sidebar';
+  const ctx = projectContext || 'all projects';
+  sidebar.innerHTML = `<button class="agents-sidebar-toggle" onclick="toggleAgentsSidebar()">&#9776;</button>
+    <div class="agents-head"><h3>&#9889; AI Agents</h3><span class="agents-count">5 running</span></div>
+    <div class="agents-section-head"><span>Active Agents</span><button class="scan-btn" onclick="runAgentScan(event)">Scan now</button></div>
+    <div>
+      <div class="agent-row"><div class="agent-icon email">&#9993;</div><div class="agent-body"><strong>Email Scanner</strong><div class="agent-meta">Watching Gmail &middot; 3 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon calendar">&#128197;</div><div class="agent-body"><strong>Calendar Watcher</strong><div class="agent-meta">Project meetings &middot; 2 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon minutes">&#9998;</div><div class="agent-body"><strong>Minutes Reader</strong><div class="agent-meta">Otter / Fireflies &middot; 1 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon status">&#128200;</div><div class="agent-body"><strong>Status Updater</strong><div class="agent-meta">CMap billing / hours &middot; live</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon lessons">&#9670;</div><div class="agent-body"><strong>Lesson Spotter</strong><div class="agent-meta">AI flagging insights &middot; 1 pending</div></div><div class="agent-dot"></div></div>
+    </div>
+    <div class="agents-section-head" style="border-top:1px solid var(--line);margin-top:6px;">Recent Activity &middot; ${ctx}</div>
+    <div id="activity-list">
+      <div class="activity-row"><div class="activity-icon-mini" style="background:#fce8e6;color:#a23529;">&#9993;</div><div class="activity-body-mini"><div class="activity-title">Pre-app feedback from LB Southwark</div><div class="activity-context">Tanner Street &middot; 2 min ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--green-bg);color:var(--green);">&#9998;</div><div class="activity-body-mini"><div class="activity-title">Client confirmed timber cladding</div><div class="activity-context">Tanner Street &middot; 14h ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--purple-bg, #f1ecf7);color:#6f3da6;">&#9670;</div><div class="activity-body-mini"><div class="activity-title">Risk flag &mdash; billing ahead</div><div class="activity-context">Tanner Street &middot; 2d ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--blue-bg);color:var(--blue);">&#128197;</div><div class="activity-body-mini"><div class="activity-title">Site meeting Thursday 10am</div><div class="activity-context">Hackney Wick &middot; 1d ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:#fce8e6;color:#a23529;">&#9993;</div><div class="activity-body-mini"><div class="activity-title">BC plans approval received</div><div class="activity-context">Hackney Wick &middot; 2d ago</div></div></div>
+    </div>`;
+  document.body.appendChild(sidebar);
+  if(window.innerWidth < 1300) sidebar.classList.add('collapsed');
+}
+function toggleAgentsSidebar(){document.getElementById('agents-sidebar').classList.toggle('collapsed');}
+function runAgentScan(e){const btn=e.target;btn.textContent='Scanning…';btn.disabled=true;setTimeout(()=>{const list=document.getElementById('activity-list');const r=document.createElement('div');r.className='activity-row';r.style.background='var(--green-bg)';r.innerHTML='<div class="activity-icon-mini" style="background:#fff;color:var(--green);">&#10003;</div><div class="activity-body-mini"><div class="activity-title">Scan complete &mdash; no new items</div><div class="activity-context">All projects &middot; just now</div></div>';list.insertBefore(r,list.firstChild);btn.textContent='Scan now';btn.disabled=false;setTimeout(()=>r.style.background='',2000);},1200);}
+buildAgentsSidebar();
+</script>
+
+</body>
+</html>

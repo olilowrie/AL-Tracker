@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lessons Library · AL Project System</title>
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --muted:#6b6b6b;
+    --line:#e5e5e5;
+    --bg:#fafafa;
+    --green:#1a7a3e;
+    --green-bg:#e8f5ec;
+    --blue:#1c6aa3;
+    --blue-bg:#e4f0f9;
+    --amber:#b8730d;
+    --amber-bg:#fdf2e0;
+    --red:#b02a37;
+    --red-bg:#fbeaec;
+    --purple:#6f3da6;
+    --purple-bg:#f1ecf7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .site-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;}
+  .site-nav{max-width:1400px;margin:0 auto;padding:14px 40px;display:flex;align-items:center;gap:32px;}
+  .brand-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);}
+  .brand-link svg{width:32px;height:32px;}
+  .brand-text{font-weight:600;font-size:14px;letter-spacing:0.02em;line-height:1.15;}
+  .brand-text span{display:block;color:var(--muted);font-weight:400;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;margin-top:1px;}
+  .main-nav{flex:1;display:flex;gap:4px;margin-left:16px;}
+  .main-nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:6px;transition:all 0.15s;}
+  .main-nav a:hover{color:var(--ink);background:#f5f5f5;}
+  .main-nav a.active{color:var(--ink);background:#f0f0f0;}
+  .user-avatar{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;}
+
+  main{max-width:1400px;margin:0 auto;padding:32px 40px;}
+
+  .page-title{font-size:30px;font-weight:600;letter-spacing:-0.02em;margin-bottom:6px;}
+  .page-sub{color:var(--muted);font-size:15px;margin-bottom:28px;}
+
+  /* Stats */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;}
+  .stat-label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;}
+  .stat-value{font-size:26px;font-weight:600;letter-spacing:-0.02em;}
+  .stat-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  /* Filter bar */
+  .filter-bar{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:14px 18px;
+    margin-bottom:20px;
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .filter-group{display:flex;gap:6px;align-items:center;}
+  .filter-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);}
+  .filter-chip{
+    background:#fff;
+    border:1px solid var(--line);
+    padding:5px 11px;
+    border-radius:999px;
+    font-size:12px;
+    color:var(--ink);
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .filter-chip.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .filter-search{
+    flex:1;
+    min-width:200px;
+    padding:7px 12px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-size:13px;
+    font-family:inherit;
+  }
+
+  /* Lesson cards */
+  .lessons-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .lesson-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:18px 22px;
+    transition:all 0.15s;
+  }
+  .lesson-card:hover{box-shadow:0 4px 12px rgba(0,0,0,0.04);}
+  .lesson-card.pushed{border-left:3px solid var(--green);}
+
+  .lesson-title{font-size:14px;font-weight:600;line-height:1.4;margin-bottom:8px;}
+  .lesson-meta{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;}
+  .lesson-tag{
+    background:#f0f0f0;
+    color:var(--muted);
+    padding:2px 8px;
+    border-radius:4px;
+    font-size:10px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+  }
+  .lesson-tag.stage{background:#eef4f9;color:var(--blue);}
+  .lesson-tag.cat-planning{background:#fdf2e0;color:var(--amber);}
+  .lesson-tag.cat-programme{background:#fbeaec;color:var(--red);}
+  .lesson-tag.cat-fees{background:var(--purple-bg);color:var(--purple);}
+  .lesson-tag.cat-process{background:var(--green-bg);color:var(--green);}
+  .lesson-tag.cat-tech{background:var(--blue-bg);color:var(--blue);}
+
+  .lesson-body{font-size:13px;color:var(--ink);line-height:1.55;margin-bottom:12px;}
+  .lesson-foot{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-top:10px;
+    border-top:1px solid var(--line);
+    font-size:11px;
+  }
+  .lesson-attribution{color:var(--muted);}
+  .lesson-attribution a{color:var(--ink);text-decoration:underline;}
+  .lesson-pushed-state{
+    color:var(--green);
+    font-weight:500;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+  }
+  .lesson-push-btn{
+    background:#fff;
+    color:var(--ink);
+    border:1px solid var(--ink);
+    padding:5px 11px;
+    border-radius:5px;
+    font-size:11px;
+    font-weight:500;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .lesson-push-btn:hover{background:var(--ink);color:#fff;}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 20px;}
+
+  @media (max-width:900px){
+    .lessons-grid{grid-template-columns:1fr;}
+    .stats-grid{grid-template-columns:repeat(2,1fr);}
+    .main-nav{display:none;}
+    main{padding:20px;}
+    .site-nav{padding:14px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-nav">
+    <a href="dashboard.html" class="brand-link">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 20 80 L 50 20 L 80 80" stroke="#0a0a0a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="35" y1="55" x2="65" y2="55" stroke="#0a0a0a" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        Ackroyd Lowrie
+        <span>Project System</span>
+      </div>
+    </a>
+    <nav class="main-nav">
+      <a href="workflowmaxxer.html">Fee Proposal</a>
+      <a href="briefer.html">Briefer</a>
+      <a href="dashboard.html">Project Management</a>
+      <a href="lessons.html" class="active">Lessons Learned</a>
+    </nav>
+    <div class="user-avatar">OL</div>
+  </div>
+</header>
+
+<main>
+  <h1 class="page-title">Lessons Library</h1>
+  <p class="page-sub">Every lesson the studio has captured. Pushed lessons inform WorkflowMAXXER fee proposals, programme buffers, and project setup templates.</p>
+
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="stat-label">Total lessons</div>
+      <div class="stat-value">9</div>
+      <div class="stat-sub">across 2 live projects</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Pushed to WorkflowMAXXER</div>
+      <div class="stat-value" style="color:var(--green);">5</div>
+      <div class="stat-sub">influencing live proposals</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Awaiting push</div>
+      <div class="stat-value" style="color:var(--amber);">4</div>
+      <div class="stat-sub">director review needed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Fee templates updated</div>
+      <div class="stat-value">5</div>
+      <div class="stat-sub">of 6 active templates</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <div class="filter-group">
+      <span class="filter-label">Stage</span>
+      <button class="filter-chip active">All</button>
+      <button class="filter-chip">1</button>
+      <button class="filter-chip">2</button>
+      <button class="filter-chip">3</button>
+      <button class="filter-chip">4</button>
+      <button class="filter-chip">5+</button>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Category</span>
+      <button class="filter-chip active">All</button>
+      <button class="filter-chip">Planning</button>
+      <button class="filter-chip">Programme</button>
+      <button class="filter-chip">Fees</button>
+      <button class="filter-chip">Technical</button>
+      <button class="filter-chip">Process</button>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Status</span>
+      <button class="filter-chip active">All</button>
+      <button class="filter-chip">Pushed</button>
+      <button class="filter-chip">Awaiting</button>
+    </div>
+    <input type="text" class="filter-search" placeholder="Search lessons&hellip;">
+  </div>
+
+  <div class="lessons-grid">
+
+    <!-- 1 - Bats -->
+    <div class="lesson-card pushed">
+      <div class="lesson-title">Bat survey must be commissioned in May&ndash;September window</div>
+      <div class="lesson-meta">
+        <span class="lesson-tag stage">Stage 1</span>
+        <span class="lesson-tag cat-programme">Programme</span>
+        <span class="lesson-tag cat-process">Process</span>
+      </div>
+      <div class="lesson-body">
+        Commissioning emergent bat survey outside the May&ndash;Sept window forces an 11-week wait. For any project on or near older fabric, ecology/bat survey commissioning must happen in spring or be flagged as a programme risk from day one.
+      </div>
+      <div class="lesson-foot">
+        <span class="lesson-attribution">SP &middot; 14 Mar 2026 &middot; <a href="project-tanner-street.html#lessons">AL-2418 Tanner Street</a></span>
+        <span class="lesson-pushed-state">&#10003; In WorkflowMAXXER</span>
+      </div>
+    </div>
+
+    <!-- 2 - Southwark -->
+    <div class="lesson-card pushed">
+      <div class="lesson-title">Southwark pre-app turnaround is 18 working days, not 15</div>
+      <div class="lesson-meta">
+        <span class="lesson-tag stage">Stage 1</span>
+        <span class="lesson-tag cat-planning">Planning</span>
+        <span class="lesson-tag cat-programme">Programme</span>
+      </div>
+      <div class="lesson-body">
+        Southwark's published 15-working-day target consistently slips to ~17.5 days. Programme Southwark projects with 4 weeks for pre-app, not 3.
+      </div>
+      <div class="lesson-foot">
+        <span class="lesson-attribution">SP &middot; 5 Mar 2026 &middot; <a href="project-tanner-street.html#lessons">AL-2418 Tanner Street</a></span>
+        <span class="lesson-pushed-state">&#10003; In WorkflowMAXXER</span>
+      </div>
+    </div>
+
+    <!-- 3 - Heritage fee -->
+    <div class="lesson-card">
+      <div class="lesson-title">Adjacent Grade II listed adds 25-35% to heritage consultant fee</div>
+      <div class="lesson-meta">
+        <span class="lesson-tag stage">Stage 1/2</span>
+        <span class="lesson-tag cat-fees">Fees</span>
+      </div>
+      <div class="lesson-body">
+        Adjacent listed status (not the project building itself) still triggers a full heritage impact assessment. WfM fee templates for conservation area projects with adjacent listed buildings need a heritage consultant uplift band of +25 to +35%.
+      </div>
+      <div class="lesson-foot">
+        <span class="lesson-attribution">SP &middot; 18 Feb 2026 &middot; <a href="project-tanner-street.html#lessons">AL-2418 Tanner Street</a></span>
+        <button class="lesson-push-btn">&#8593; Push</button>
+      </div>
+    </div>
+
+    <!-- 4 - Stage 3 billing -->
+    <div class="lesson-card">
+      <div class="lesson-title">Stage 3 milestone billing &mdash; tie invoices to deliverables, not dates</div>
+      <div class="lesson-meta">
+        <span class="lesson-tag stage">Stage 3</span>
+        <span class="lesson-tag cat-fees">Fees</span>
+        <span class="lesson-tag cat-process">Process</span>
+      </div>
+      <div class="lesson-body">
+        Date-based Stage 3 milestone billing risks fee/progress gap (Tanner Street ran +27pt ahead). Future WfM fee proposals should tie Stage 3 milestone to deliverable sign-offs not calendar dates.
+      </div>
+      <div class="lesson-foot">
+        <span class="lesson-attribution">OL &middot; 14 May 2026 &middot; <a href="project-tanner-street.html#lessons">AL-2418 Tanner Street</a></span>
+        <button class="lesson-push-btn">&#8593; Push</button>
+      </div>
+    </div>
+
+    <!-- 5 - Acoustician early -->
+    <div class="lesson-card pushed">
+      <div class="lesson-title">Engage acoustician at Stage 2 for maker / mixed-use schemes</div>
+      <div class="lesson-meta">
+        <span class="lesson-tag stage">Stage 2</span>
+        <span class="lesson-tag cat-tech">Technical</span>
+        <span class="lesson-tag cat-process">Process</span>
+      </div>
+      <div class="lesson-body">
+        Engaging at Stage 4 forces late changes to floor build-ups and walls. Stage 2 appointment results in cleaner spec and tenant briefings can quote concrete acoustic numbers. Default for any project with mixed tenant uses, workshops, music or amplified noise.
+      </div>
+      <div class="lesson-foot">
+        <span class="lesson-attribution">JM &middot; 4 Nov 2025 &middot; <a href="project-hackney-wick.html#lessons">AL-2402 Hackney Wick</a></span>
+        <span class="lesson-pushed-state">&#10003; In WorkflowMAXXER</span>
+      </div>
+    </div>
+
+    <!-- 6 - Wick Lane CA -->
+    <div class="lesson-card pushed">
+      <div class="lesson-title">Wick Lane CA needs articulated facade language in pre-app</div>
+      <div class="lesson-meta">
+        <span class="lesson-tag stage">Stage 1</span>
+        <span class="lesson-tag cat-planning">Planning</span>
+      </div>
+      <div class="lesson-body">
+        LB Hackney are very specific: any new development in Wick Lane / Fish Island CAs must articulate the historical fine-grain industrial rhythm. Bring articulated bay rhythms into the first pre-app pack.
+      </div>
+      <div class="lesson-foot">
+        <span class="lesson-attribution">JM &middot; 28 Nov 2025 &middot; <a href="project-hackney-wick.html#lessons">AL-2402 Hackney Wick</a></span>
+        <span class="lesson-pushed-state">&#10003; In WorkflowMAXXER</span>
+      </div>
+    </div>
+
+    <!-- 7 - Industrial power -->
+    <div class="lesson-card pushed">
+      <div class="lesson-title">Industrial unit power loads exceed standard residential allowance</div>
+      <div class="lesson-meta">
+        <span class="lesson-tag stage">Stage 2</span>
+        <span class="lesson-tag cat-tech">Technical</span>
+        <span class="lesson-tag cat-fees">Fees</span>
+      </div>
+      <div class="lesson-body">
+        Maker workshops need 12&ndash;18 kVA per unit (vs 4&ndash;6 kVA residential). Triggers DNO upgrade applications (8&ndash;14 weeks). Specify expected per-unit load in MEP scope from Stage 2 and flag DNO timing risk.
+      </div>
+      <div class="lesson-foot">
+        <span class="lesson-attribution">JM &middot; 2 Feb 2026 &middot; <a href="project-hackney-wick.html#lessons">AL-2402 Hackney Wick</a></span>
+        <span class="lesson-pushed-state">&#10003; In WorkflowMAXXER</span>
+      </div>
+    </div>
+
+    <!-- 8 - Base build vs fit-out -->
+    <div class="lesson-card">
+      <div class="lesson-title">Define base-build vs tenant fit-out boundary by RIBA Stage 3</div>
+      <div class="lesson-meta">
+        <span class="lesson-tag stage">Stage 3</span>
+        <span class="lesson-tag cat-process">Process</span>
+      </div>
+      <div class="lesson-body">
+        Without explicit scope diagram, base-build vs tenant fit-out scope drifts through Stage 4. Lock the base-build scope diagram at Stage 3 sign-off as a contractual document for any project with separable tenant fit-out.
+      </div>
+      <div class="lesson-foot">
+        <span class="lesson-attribution">JM &middot; 9 May 2026 &middot; <a href="project-hackney-wick.html#lessons">AL-2402 Hackney Wick</a></span>
+        <button class="lesson-push-btn">&#8593; Push</button>
+      </div>
+    </div>
+
+    <!-- 9 - Corten -->
+    <div class="lesson-card">
+      <div class="lesson-title">Corten panel staining &mdash; specify lifecycle &amp; pavement protection</div>
+      <div class="lesson-meta">
+        <span class="lesson-tag stage">Stage 4</span>
+        <span class="lesson-tag cat-tech">Technical</span>
+      </div>
+      <div class="lesson-body">
+        Standard corten leaches iron for 18&ndash;24 months. Either specify pre-weathered panels or design pavement protection &amp; sealant strategy at Stage 3 with the structural engineer.
+      </div>
+      <div class="lesson-foot">
+        <span class="lesson-attribution">OL &middot; 13 May 2026 &middot; <a href="project-hackney-wick.html#lessons">AL-2402 Hackney Wick</a></span>
+        <button class="lesson-push-btn">&#8593; Push</button>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    Lessons captured per project automatically feed into WorkflowMAXXER fee proposals and project setup templates &middot; The studio gets smarter project-by-project
+  </footer>
+</main>
+
+<style>
+  .agents-sidebar{position:fixed;right:0;top:62px;bottom:0;width:320px;background:#fff;border-left:1px solid var(--line);z-index:40;transform:translateX(0);transition:transform 0.25s;overflow-y:auto;box-shadow:-2px 0 12px rgba(0,0,0,0.04);}
+  .agents-sidebar.collapsed{transform:translateX(290px);}
+  .agents-sidebar-toggle{position:absolute;left:-30px;top:14px;width:30px;height:34px;background:var(--ink);color:#fff;border-radius:6px 0 0 6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;border:none;font-family:inherit;}
+  .agents-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);color:#fff;}
+  .agents-head h3{font-size:13px;font-weight:600;letter-spacing:-0.01em;}
+  .agents-head .agents-count{font-size:11px;color:#a0a0a0;}
+  .agents-section-head{padding:12px 18px 6px;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+  .agent-row{padding:11px 18px;border-bottom:1px solid #f3f3f3;display:flex;align-items:flex-start;gap:10px;font-size:12px;}
+  .agent-row:last-child{border-bottom:none;}
+  .agent-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}
+  .agent-icon.email{background:#fce8e6;color:#a23529;}
+  .agent-icon.calendar{background:var(--blue-bg);color:var(--blue);}
+  .agent-icon.minutes{background:var(--green-bg);color:var(--green);}
+  .agent-icon.status{background:var(--amber-bg);color:var(--amber);}
+  .agent-icon.lessons{background:var(--purple-bg, #f1ecf7);color:#6f3da6;}
+  .agent-body{flex:1;line-height:1.45;}
+  .agent-body strong{font-size:12px;font-weight:600;color:var(--ink);display:block;}
+  .agent-body .agent-meta{color:var(--muted);font-size:11px;margin-top:1px;}
+  .agent-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:10px;animation:agpulse 2s infinite;}
+  @keyframes agpulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+  .scan-btn{background:var(--ink);color:#fff;border:none;padding:4px 10px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;text-transform:uppercase;letter-spacing:0.04em;}
+  .activity-row{padding:10px 18px;border-bottom:1px solid #f3f3f3;display:flex;gap:10px;font-size:12px;line-height:1.45;}
+  .activity-row:last-child{border-bottom:none;}
+  .activity-icon-mini{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;margin-top:1px;}
+  .activity-body-mini{flex:1;}
+  .activity-body-mini .activity-title{font-weight:500;color:var(--ink);}
+  .activity-body-mini .activity-context{color:var(--muted);font-size:11px;margin-top:1px;}
+  @media (max-width:1100px){.agents-sidebar{display:none;}}
+</style>
+<script>
+function buildAgentsSidebar(projectContext){
+  const sidebar = document.createElement('div');
+  sidebar.className = 'agents-sidebar';
+  sidebar.id = 'agents-sidebar';
+  const ctx = projectContext || 'all projects';
+  sidebar.innerHTML = `<button class="agents-sidebar-toggle" onclick="toggleAgentsSidebar()">&#9776;</button>
+    <div class="agents-head"><h3>&#9889; AI Agents</h3><span class="agents-count">5 running</span></div>
+    <div class="agents-section-head"><span>Active Agents</span><button class="scan-btn" onclick="runAgentScan(event)">Scan now</button></div>
+    <div>
+      <div class="agent-row"><div class="agent-icon email">&#9993;</div><div class="agent-body"><strong>Email Scanner</strong><div class="agent-meta">Watching Gmail &middot; 3 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon calendar">&#128197;</div><div class="agent-body"><strong>Calendar Watcher</strong><div class="agent-meta">Project meetings &middot; 2 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon minutes">&#9998;</div><div class="agent-body"><strong>Minutes Reader</strong><div class="agent-meta">Otter / Fireflies &middot; 1 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon status">&#128200;</div><div class="agent-body"><strong>Status Updater</strong><div class="agent-meta">CMap billing / hours &middot; live</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon lessons">&#9670;</div><div class="agent-body"><strong>Lesson Spotter</strong><div class="agent-meta">AI flagging insights &middot; 1 pending</div></div><div class="agent-dot"></div></div>
+    </div>
+    <div class="agents-section-head" style="border-top:1px solid var(--line);margin-top:6px;">Recent Activity &middot; ${ctx}</div>
+    <div id="activity-list">
+      <div class="activity-row"><div class="activity-icon-mini" style="background:#fce8e6;color:#a23529;">&#9993;</div><div class="activity-body-mini"><div class="activity-title">Pre-app feedback from LB Southwark</div><div class="activity-context">Tanner Street &middot; 2 min ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--green-bg);color:var(--green);">&#9998;</div><div class="activity-body-mini"><div class="activity-title">Client confirmed timber cladding</div><div class="activity-context">Tanner Street &middot; 14h ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--purple-bg, #f1ecf7);color:#6f3da6;">&#9670;</div><div class="activity-body-mini"><div class="activity-title">Risk flag &mdash; billing ahead</div><div class="activity-context">Tanner Street &middot; 2d ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--blue-bg);color:var(--blue);">&#128197;</div><div class="activity-body-mini"><div class="activity-title">Site meeting Thursday 10am</div><div class="activity-context">Hackney Wick &middot; 1d ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:#fce8e6;color:#a23529;">&#9993;</div><div class="activity-body-mini"><div class="activity-title">BC plans approval received</div><div class="activity-context">Hackney Wick &middot; 2d ago</div></div></div>
+    </div>`;
+  document.body.appendChild(sidebar);
+  if(window.innerWidth < 1300) sidebar.classList.add('collapsed');
+}
+function toggleAgentsSidebar(){document.getElementById('agents-sidebar').classList.toggle('collapsed');}
+function runAgentScan(e){const btn=e.target;btn.textContent='Scanning…';btn.disabled=true;setTimeout(()=>{const list=document.getElementById('activity-list');const r=document.createElement('div');r.className='activity-row';r.style.background='var(--green-bg)';r.innerHTML='<div class="activity-icon-mini" style="background:#fff;color:var(--green);">&#10003;</div><div class="activity-body-mini"><div class="activity-title">Scan complete &mdash; no new items</div><div class="activity-context">All projects &middot; just now</div></div>';list.insertBefore(r,list.firstChild);btn.textContent='Scan now';btn.disabled=false;setTimeout(()=>r.style.background='',2000);},1200);}
+buildAgentsSidebar();
+</script>
+
+</body>
+</html>

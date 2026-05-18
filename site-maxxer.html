@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiteMAXXER — Ackroyd Lowrie</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #1a1a1a;
+  color: #e8e8e8;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── TOP BAR ─────────────────────────────────────────────── */
+#topbar {
+  background: #111;
+  border-bottom: 1px solid #2a2a2a;
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-shrink: 0;
+  z-index: 1000;
+}
+#topbar .logo {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #c8a96e;
+  white-space: nowrap;
+}
+#topbar .logo span { color: #777; font-weight: 400; }
+
+#search-wrap {
+  flex: 1;
+  max-width: 520px;
+  position: relative;
+}
+#address-input {
+  width: 100%;
+  background: #252525;
+  border: 1px solid #333;
+  border-radius: 4px;
+  color: #e8e8e8;
+  font-size: 13px;
+  padding: 8px 12px;
+  outline: none;
+}
+#address-input:focus { border-color: #c8a96e; }
+#address-input::placeholder { color: #666; }
+
+#suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0; right: 0;
+  background: #252525;
+  border: 1px solid #333;
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  z-index: 9999;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.suggestion-item {
+  padding: 9px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #2a2a2a;
+  line-height: 1.4;
+}
+.suggestion-item:hover { background: #2e2e2e; color: #c8a96e; }
+
+#project-fields {
+  display: flex;
+  gap: 12px;
+}
+.proj-input {
+  background: #252525;
+  border: 1px solid #333;
+  border-radius: 4px;
+  color: #e8e8e8;
+  font-size: 12px;
+  padding: 6px 10px;
+  outline: none;
+  width: 160px;
+}
+.proj-input:focus { border-color: #c8a96e; }
+.proj-input::placeholder { color: #555; }
+
+#analyse-btn {
+  background: #c8a96e;
+  color: #111;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 8px 18px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#analyse-btn:hover { background: #d9bb82; }
+#analyse-btn:disabled { background: #555; color: #888; cursor: default; }
+
+/* ── MAIN LAYOUT ─────────────────────────────────────────── */
+#main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── LEFT PANEL ──────────────────────────────────────────── */
+#left-panel {
+  width: 420px;
+  flex-shrink: 0;
+  background: #1e1e1e;
+  border-right: 1px solid #2a2a2a;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+#status-bar {
+  padding: 14px 20px;
+  font-size: 12px;
+  color: #888;
+  border-bottom: 1px solid #2a2a2a;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.spinner {
+  width: 14px; height: 14px;
+  border: 2px solid #333;
+  border-top-color: #c8a96e;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── DATA CARDS ──────────────────────────────────────────── */
+.data-card {
+  border-bottom: 1px solid #2a2a2a;
+  padding: 16px 20px;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.card-icon { font-size: 16px; }
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c8a96e;
+}
+.card-status {
+  margin-left: auto;
+  font-size: 10px;
+  color: #666;
+}
+
+.card-body { font-size: 12px; color: #aaa; line-height: 1.6; }
+.card-body.loading { color: #666; font-style: italic; }
+
+/* Flood zone badges */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-right: 6px;
+}
+.badge-red    { background: #7a1a1a; color: #ffaaaa; }
+.badge-amber  { background: #5a3a00; color: #ffd080; }
+.badge-green  { background: #1a4a1a; color: #80dd80; }
+.badge-blue   { background: #1a2a4a; color: #80aaff; }
+.badge-grey   { background: #2a2a2a; color: #aaa; }
+
+/* Planning table */
+.plan-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.plan-table th {
+  text-align: left;
+  color: #888;
+  font-weight: 600;
+  padding: 4px 6px 6px;
+  border-bottom: 1px solid #2a2a2a;
+}
+.plan-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid #222;
+  vertical-align: top;
+  line-height: 1.4;
+}
+.plan-table tr:last-child td { border-bottom: none; }
+.plan-ref { color: #c8a96e; font-family: monospace; }
+.plan-status-approved  { color: #80dd80; }
+.plan-status-refused   { color: #ffaaaa; }
+.plan-status-pending   { color: #ffd080; }
+.plan-status-withdrawn { color: #888; }
+
+/* Listed buildings list */
+.lb-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid #222;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.lb-item:last-child { border-bottom: none; }
+.lb-grade {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.lb-grade-I   { background: #5a0000; color: #ffaaaa; }
+.lb-grade-II* { background: #5a2a00; color: #ffcc88; }
+.lb-grade-II  { background: #2a3a00; color: #aacc66; }
+
+/* Transport list */
+.transport-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid #222;
+  font-size: 11px;
+}
+.transport-item:last-child { border-bottom: none; }
+.transport-mode {
+  width: 28px; height: 18px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.mode-tube     { background: #003688; color: #fff; }
+.mode-rail     { background: #0b4f0b; color: #fff; }
+.mode-overground { background: #e86a10; color: #fff; }
+.mode-dlr      { background: #00a4a7; color: #fff; }
+.mode-bus      { background: #cc0000; color: #fff; }
+.mode-tram     { background: #7bc043; color: #111; }
+.mode-ferry    { background: #003e74; color: #fff; }
+.mode-unknown  { background: #444; color: #ccc; }
+
+.ptal-bar {
+  display: flex;
+  gap: 3px;
+  margin: 8px 0 4px;
+}
+.ptal-block {
+  height: 12px;
+  flex: 1;
+  border-radius: 2px;
+  background: #2a2a2a;
+}
+.ptal-block.active-1 { background: #cc0000; }
+.ptal-block.active-2 { background: #cc5500; }
+.ptal-block.active-3 { background: #cc9900; }
+.ptal-block.active-4 { background: #88aa00; }
+.ptal-block.active-5 { background: #44aa00; }
+.ptal-block.active-6 { background: #00aa00; }
+
+.ptal-label {
+  font-size: 10px;
+  color: #888;
+  margin-bottom: 8px;
+}
+
+/* ── MAP AREA ────────────────────────────────────────────── */
+#map-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+#map { flex: 1; background: #111; }
+
+#map-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.map-btn {
+  background: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 4px;
+  color: #e8e8e8;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 7px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+.map-btn:hover { border-color: #c8a96e; color: #c8a96e; }
+.map-btn.active { border-color: #c8a96e; background: #2a2218; color: #c8a96e; }
+
+#map-footer {
+  background: #111;
+  border-top: 1px solid #2a2a2a;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+#map-coords { font-size: 10px; color: #555; font-family: monospace; }
+
+#gamma-btn {
+  background: linear-gradient(135deg, #c8a96e, #a07840);
+  color: #111;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 8px 20px;
+  cursor: pointer;
+}
+#gamma-btn:hover { background: linear-gradient(135deg, #d9bb82, #b08850); }
+#gamma-btn:disabled { background: #333; color: #666; cursor: default; }
+
+/* ── GAMMA MODAL ─────────────────────────────────────────── */
+#gamma-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+}
+#gamma-modal.open { display: flex; }
+.modal-box {
+  background: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 28px 32px;
+  max-width: 520px;
+  width: 90%;
+}
+.modal-box h2 { font-size: 16px; color: #c8a96e; margin-bottom: 12px; letter-spacing: 0.06em; }
+.modal-box p { font-size: 13px; color: #aaa; line-height: 1.7; margin-bottom: 16px; }
+.modal-box textarea {
+  width: 100%;
+  height: 120px;
+  background: #252525;
+  border: 1px solid #333;
+  border-radius: 4px;
+  color: #ccc;
+  font-size: 11px;
+  font-family: monospace;
+  padding: 10px;
+  resize: vertical;
+  outline: none;
+}
+.modal-actions { display: flex; gap: 10px; margin-top: 16px; justify-content: flex-end; }
+.modal-btn {
+  border-radius: 4px;
+  padding: 8px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #444;
+  color: #ccc;
+  background: transparent;
+}
+.modal-btn:hover { border-color: #c8a96e; color: #c8a96e; }
+.modal-btn.primary { background: #c8a96e; color: #111; border-color: #c8a96e; }
+.modal-btn.primary:hover { background: #d9bb82; }
+
+/* ── EMPTY STATE ─────────────────────────────────────────── */
+#empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  color: #444;
+}
+#empty-state .big { font-size: 36px; margin-bottom: 12px; }
+#empty-state p { font-size: 13px; line-height: 1.7; }
+
+/* ── EXTERNAL LINKS ──────────────────────────────────────── */
+.ext-link {
+  color: #c8a96e;
+  text-decoration: none;
+  font-size: 11px;
+}
+.ext-link:hover { text-decoration: underline; }
+
+.view-all-link {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #c8a96e;
+  text-decoration: none;
+}
+.view-all-link:hover { text-decoration: underline; }
+
+.no-data { font-size: 12px; color: #555; font-style: italic; }
+</style>
+</head>
+<body>
+<style>
+.al-system-nav{position:fixed;top:0;left:0;right:0;height:42px;background:#0a0a0a;color:#fff;display:flex;align-items:center;padding:0 20px;gap:18px;z-index:99999;font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;font-size:12px;border-bottom:1px solid #2a2a2a;}
+.al-system-nav .al-logo{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:600;letter-spacing:0.04em;}
+.al-system-nav .al-logo svg{width:18px;height:18px;}
+.al-system-nav .al-logo span{color:#999;font-weight:400;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;}
+.al-system-nav .al-nav-links{display:flex;gap:2px;margin-left:14px;}
+.al-system-nav .al-nav-links a{color:#a0a0a0;text-decoration:none;padding:5px 11px;border-radius:5px;font-size:12px;font-weight:500;transition:all 0.15s;}
+.al-system-nav .al-nav-links a:hover{color:#fff;background:#1a1a1a;}
+.al-system-nav .al-nav-links a.active{color:#fff;background:#1a1a1a;}
+.al-system-nav .al-tool-name{margin-left:auto;color:#999;font-size:11px;letter-spacing:0.04em;}
+body{margin-top:42px !important;}
+</style>
+<div class="al-system-nav">
+  <a href="dashboard.html" class="al-logo">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M 20 80 L 50 20 L 80 80" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><line x1="35" y1="55" x2="65" y2="55" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg>
+    Ackroyd Lowrie <span>Project System</span>
+  </a>
+  <div class="al-nav-links">
+    <a href="workflowmaxxer.html" class="active">Fee Proposal</a>
+    <a href="briefer.html">Briefer</a>
+    <a href="dashboard.html">Project Management</a>
+    <a href="lessons.html">Lessons Learned</a>
+  </div>
+  <span class="al-tool-name" id="al-tool-name">SiteMAXXER</span>
+</div>
+
+
+<!-- ── TOP BAR ──────────────────────────────────────────── -->
+<div id="topbar">
+  <div class="logo">SITE<span>MAXXER</span> &nbsp;/&nbsp; Ackroyd Lowrie</div>
+  <div id="search-wrap">
+    <input type="text" id="address-input" placeholder="Enter site address or postcode…" autocomplete="off" oninput="onAddressInput(this.value)">
+    <div id="suggestions"></div>
+  </div>
+  <div id="project-fields">
+    <input type="text" class="proj-input" id="proj-name" placeholder="Project name">
+    <input type="text" class="proj-input" id="proj-client" placeholder="Client">
+  </div>
+  <button id="analyse-btn" onclick="runAnalysis()" disabled>ANALYSE SITE</button>
+</div>
+
+<!-- ── MAIN ─────────────────────────────────────────────── -->
+<div id="main">
+
+  <!-- ── LEFT PANEL ──────────────────────────────────────── -->
+  <div id="left-panel">
+    <div id="status-bar"><span id="status-text">Enter an address above to begin.</span></div>
+
+    <div id="empty-state">
+      <div class="big">📍</div>
+      <p>Enter a UK address or postcode above<br>and click <strong style="color:#c8a96e">Analyse Site</strong> to pull<br>planning, heritage and flood data.</p>
+    </div>
+
+    <!-- Data cards — hidden until analysis runs -->
+    <div id="data-cards" style="display:none;">
+
+      <!-- Planning History -->
+      <div class="data-card" id="card-planning">
+        <div class="card-header">
+          <span class="card-icon">🏛</span>
+          <span class="card-title">Planning History</span>
+          <span class="card-status" id="status-planning">—</span>
+        </div>
+        <div class="card-body loading" id="body-planning">Fetching…</div>
+      </div>
+
+      <!-- Flood Risk -->
+      <div class="data-card" id="card-flood">
+        <div class="card-header">
+          <span class="card-icon">🌊</span>
+          <span class="card-title">Flood Risk</span>
+          <span class="card-status" id="status-flood">—</span>
+        </div>
+        <div class="card-body loading" id="body-flood">Fetching…</div>
+      </div>
+
+      <!-- Conservation Areas -->
+      <div class="data-card" id="card-conservation">
+        <div class="card-header">
+          <span class="card-icon">🏰</span>
+          <span class="card-title">Conservation Areas</span>
+          <span class="card-status" id="status-conservation">—</span>
+        </div>
+        <div class="card-body loading" id="body-conservation">Fetching…</div>
+      </div>
+
+      <!-- Listed Buildings -->
+      <div class="data-card" id="card-listed">
+        <div class="card-header">
+          <span class="card-icon">⭐</span>
+          <span class="card-title">Listed Buildings</span>
+          <span class="card-status" id="status-listed">—</span>
+        </div>
+        <div class="card-body loading" id="body-listed">Fetching…</div>
+      </div>
+
+      <!-- Transport -->
+      <div class="data-card" id="card-transport">
+        <div class="card-header">
+          <span class="card-icon">🚇</span>
+          <span class="card-title">Transport Accessibility</span>
+          <span class="card-status" id="status-transport">—</span>
+        </div>
+        <div class="card-body loading" id="body-transport">Fetching…</div>
+      </div>
+
+      <!-- Tree Preservation Orders -->
+      <div class="data-card" id="card-tpo">
+        <div class="card-header">
+          <span class="card-icon">🌳</span>
+          <span class="card-title">Tree Preservation Orders</span>
+          <span class="card-status" id="status-tpo">—</span>
+        </div>
+        <div class="card-body loading" id="body-tpo">Fetching…</div>
+      </div>
+
+      <!-- Local Planning Policy -->
+      <div class="data-card" id="card-lpa">
+        <div class="card-header">
+          <span class="card-icon">🗺</span>
+          <span class="card-title">Local Planning Policy</span>
+          <span class="card-status" id="status-lpa">—</span>
+        </div>
+        <div class="card-body loading" id="body-lpa">Fetching…</div>
+      </div>
+
+    </div><!-- /data-cards -->
+  </div><!-- /left-panel -->
+
+  <!-- ── MAP ──────────────────────────────────────────────── -->
+  <div id="map-area">
+    <div id="map"></div>
+
+    <div id="map-controls">
+      <button class="map-btn active" id="btn-satellite" onclick="setMapLayer('satellite')">Satellite</button>
+      <button class="map-btn" id="btn-street" onclick="setMapLayer('street')">Street</button>
+      <button class="map-btn" id="btn-historic" onclick="setMapLayer('historic')">Historic Map</button>
+      <button class="map-btn" id="btn-os" onclick="setMapLayer('os')" style="display:none">OS Plan</button>
+      <button class="map-btn" id="btn-policies" onclick="openPoliciesMap()" disabled>Policies Map ↗</button>
+      <button class="map-btn" id="btn-streetview" onclick="openStreetView()" disabled>Street View ↗</button>
+    </div>
+
+    <div id="map-footer">
+      <span id="map-coords">—</span>
+      <button id="rerun-nudge" onclick="rerunFromPin()" style="display:none;background:#c8a96e;color:#111;border:none;border-radius:4px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:0.04em;">📍 Pin moved — Re-run Analysis</button>
+      <button id="gamma-btn" disabled onclick="openGammaModal()">✦ Generate Gamma Report</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ── CANVA REPORT MODAL ────────────────────────────────── -->
+<div id="gamma-modal">
+  <div class="modal-box">
+    <h2>✦ Generate Gamma Report</h2>
+
+    <!-- AUTO MODE (File System Access API) -->
+    <div id="gamma-mode-auto">
+      <p>Click below — SiteMAXXER will save your site data to the folder, and Cowork will automatically generate a <strong style="color:#e8e8e8">Gamma site analysis report</strong>. No copy-pasting needed.</p>
+      <p style="font-size:11px;color:#666">You'll be asked to select your SiteMAXXER folder once — then it's one click every time.</p>
+      <button id="auto-gamma-btn" class="modal-btn primary" style="width:100%;margin-bottom:12px;padding:12px;" onclick="triggerAutoGamma()">⚡ Generate Gamma Report Automatically</button>
+      <div id="gamma-auto-status" style="font-size:12px;color:#aaa;line-height:1.7;min-height:20px;"></div>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid #2a2a2a;">
+        <span style="font-size:11px;color:#555;cursor:pointer;" onclick="document.getElementById('gamma-mode-manual').style.display=document.getElementById('gamma-mode-manual').style.display==='none'?'block':'none'">▸ Manual copy-paste fallback</span>
+        <div id="gamma-mode-manual" style="display:none;margin-top:10px;">
+          <p style="font-size:12px;color:#888;">Copy this and paste into a Cowork session saying <em>"Generate a SiteMAXXER Canva report from this data."</em></p>
+          <textarea id="gamma-payload" readonly></textarea>
+          <div class="modal-actions">
+            <button class="modal-btn primary" onclick="copyGammaPayload()">📋 Copy Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANUAL MODE (fallback) -->
+    <div id="gamma-mode-manual-only" style="display:none;">
+      <p>Your site data has been compiled below. <strong style="color:#e8e8e8">Copy this text</strong>, then open a Cowork session with Claude and paste it in with the message: <em>"Generate a SiteMAXXER Canva report from this data."</em></p>
+      <textarea id="gamma-payload" readonly></textarea>
+      <div class="modal-actions">
+        <button class="modal-btn primary" onclick="copyGammaPayload()">📋 Copy Data</button>
+      </div>
+    </div>
+
+    <div class="modal-actions" style="margin-top:8px;">
+      <button class="modal-btn" onclick="closeGammaModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────
+let siteLatLon = null;
+let siteData = {};
+let map = null;
+let siteMarker = null;
+let currentLayer = null;
+let layers = {};
+let conservationLayerGroup = null;
+let listedLayerGroup = null;
+let addressDebounceTimer = null;
+
+// ── MAP INIT ───────────────────────────────────────────────
+function initMap() {
+  map = L.map('map', { zoomControl: true, attributionControl: false }).setView([51.505, -0.09], 6);
+
+  layers.satellite = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 19 }
+  );
+  layers.street = L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    { maxZoom: 19 }
+  );
+  // NLS OS 6-inch historic maps (England & Wales, ~1888-1913)
+  layers.historic = L.tileLayer(
+    'https://nls-1.tileserver.com/fpsywd5v/index.php?/{z}/{x}/{y}.png',
+    { maxZoom: 16, errorTileUrl: '' }
+  );
+
+  // OS DataHub — Road style (free tier, requires API key from osdatahub.os.uk)
+  // Replace OS_API_KEY below with your free key to enable this layer
+  const OS_API_KEY = '';
+  if (OS_API_KEY) {
+    layers.os = L.tileLayer(
+      `https://api.os.uk/maps/raster/v1/zxy/Road_27700/{z}/{x}/{y}.png?key=${OS_API_KEY}`,
+      { maxZoom: 20 }
+    );
+  }
+
+  layers.satellite.addTo(map);
+  currentLayer = 'satellite';
+
+  conservationLayerGroup = L.layerGroup().addTo(map);
+  listedLayerGroup = L.layerGroup().addTo(map);
+
+  // Scale bar — metric only, bottom-left
+  L.control.scale({ position: 'bottomleft', metric: true, imperial: false, maxWidth: 120 }).addTo(map);
+
+  map.on('mousemove', e => {
+    document.getElementById('map-coords').textContent =
+      `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+  });
+}
+
+function setMapLayer(name) {
+  if (!layers[name] || currentLayer === name) return;
+  map.removeLayer(layers[currentLayer]);
+  layers[name].addTo(map);
+  currentLayer = name;
+  ['satellite','street','historic','os'].forEach(n => {
+    const btn = document.getElementById('btn-' + n);
+    if (btn) btn.classList.toggle('active', n === name);
+  });
+}
+
+// Show OS Plan button if API key is configured
+(function() {
+  const btn = document.getElementById('btn-os');
+  if (btn && layers && layers.os) btn.style.display = '';
+})();
+
+// ── ADDRESS AUTOCOMPLETE ───────────────────────────────────
+function onAddressInput(val) {
+  clearTimeout(addressDebounceTimer);
+  document.getElementById('analyse-btn').disabled = true;
+  siteLatLon = null;
+  if (val.length < 3) { document.getElementById('suggestions').innerHTML = ''; return; }
+  addressDebounceTimer = setTimeout(() => doAddressSearch(val), 350);
+}
+
+async function doAddressSearch(val) {
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(val)}&countrycodes=gb&format=json&limit=6&addressdetails=1`;
+    const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+    const data = await res.json();
+    const box = document.getElementById('suggestions');
+    if (!data.length) { box.innerHTML = ''; return; }
+    box.innerHTML = data.map((d, i) =>
+      `<div class="suggestion-item" onclick="selectAddress('${escapeAttr(d.display_name)}',${d.lat},${d.lon})">${d.display_name}</div>`
+    ).join('');
+  } catch(e) { document.getElementById('suggestions').innerHTML = ''; }
+}
+
+function selectAddress(label, lat, lon) {
+  document.getElementById('address-input').value = label;
+  document.getElementById('suggestions').innerHTML = '';
+  siteLatLon = { lat: parseFloat(lat), lon: parseFloat(lon), label };
+  document.getElementById('analyse-btn').disabled = false;
+  map.setView([siteLatLon.lat, siteLatLon.lon], 17);
+  if (siteMarker) map.removeLayer(siteMarker);
+
+  // Use a draggable marker so the user can nudge the pin to the exact site
+  const goldIcon = L.divIcon({
+    className: '',
+    html: '<div style="width:22px;height:22px;background:linear-gradient(135deg,#c8a96e,#a07840);border:3px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.5);cursor:grab;"></div>',
+    iconSize:   [22, 22],
+    iconAnchor: [11, 11],
+    popupAnchor:[0, -14]
+  });
+
+  siteMarker = L.marker([siteLatLon.lat, siteLatLon.lon], { draggable: true, icon: goldIcon })
+    .addTo(map)
+    .bindPopup(`<b style="color:#c8a96e">📍 Site</b><br><span style="font-size:11px">${label}</span><br><span style="font-size:10px;color:#aaa">Drag to adjust position, then re-run analysis</span>`)
+    .openPopup();
+
+  siteMarker.on('dragend', function(e) {
+    const pos = e.target.getLatLng();
+    siteLatLon.lat = pos.lat;
+    siteLatLon.lon = pos.lng;
+    // Update coords display at bottom of map
+    const coordEl = document.getElementById('map-coords');
+    if (coordEl) coordEl.textContent = pos.lat.toFixed(5) + ', ' + pos.lng.toFixed(5);
+    // Show re-run nudge
+    const nudge = document.getElementById('rerun-nudge');
+    if (nudge) { nudge.style.display = 'block'; }
+  });
+
+  document.getElementById('btn-streetview').disabled = false;
+}
+
+function escapeAttr(s) { return s.replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+// ── MAIN ANALYSIS ──────────────────────────────────────────
+async function runAnalysis() {
+  if (!siteLatLon) return;
+  const { lat, lon, label } = siteLatLon;
+
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('data-cards').style.display = 'block';
+  document.getElementById('analyse-btn').disabled = true;
+
+  setStatus('Analysing site…', true);
+
+  // Reset all cards
+  ['planning','flood','conservation','listed','transport','tpo','lpa'].forEach(id => {
+    document.getElementById('body-' + id).className = 'card-body loading';
+    document.getElementById('body-' + id).innerHTML = 'Fetching…';
+    document.getElementById('status-' + id).textContent = '—';
+  });
+
+  conservationLayerGroup.clearLayers();
+  listedLayerGroup.clearLayers();
+  siteData = { address: label, lat, lon, date: new Date().toLocaleDateString('en-GB') };
+
+  // Run all fetches in parallel
+  await Promise.allSettled([
+    fetchPlanning(lat, lon),
+    fetchFlood(lat, lon),
+    fetchConservation(lat, lon),
+    fetchListed(lat, lon),
+    fetchTransport(lat, lon),
+    fetchTPO(lat, lon),
+    fetchLPA(lat, lon),
+  ]);
+
+  setStatus('Analysis complete.', false);
+  document.getElementById('gamma-btn').disabled = false;
+  document.getElementById('analyse-btn').disabled = false;
+}
+
+function setStatus(msg, loading) {
+  const bar = document.getElementById('status-bar');
+  bar.innerHTML = loading
+    ? `<div class="spinner"></div><span id="status-text">${msg}</span>`
+    : `<span id="status-text" style="color:#888">${msg}</span>`;
+}
+
+// ── PLANNING HISTORY ───────────────────────────────────────
+async function fetchPlanning(lat, lon) {
+  const body = document.getElementById('body-planning');
+  const statusEl = document.getElementById('status-planning');
+  try {
+    const url = `https://www.planning.data.gov.uk/entity.json?dataset=development-policy-area,article-4-direction,site-of-special-scientific-interest&entries=current&longitude=${lon}&latitude=${lat}&limit=10`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    // Also fetch planning applications
+    const url2 = `https://www.planning.data.gov.uk/entity.json?dataset=planning-application&entries=current&longitude=${lon}&latitude=${lat}&limit=15`;
+    let apps = [];
+    try {
+      const res2 = await fetch(url2);
+      const data2 = await res2.json();
+      apps = data2.entities || [];
+    } catch(e) {}
+
+    const entities = data.entities || [];
+    siteData.planningPolicies = entities;
+    siteData.planningApps = apps;
+
+    let html = '';
+
+    if (apps.length > 0) {
+      html += `<table class="plan-table"><thead><tr>
+        <th>Reference</th><th>Description</th><th>Status</th><th>Date</th>
+      </tr></thead><tbody>`;
+      apps.slice(0, 8).forEach(a => {
+        const ref   = a.reference || a.entity || '—';
+        const desc  = truncate(a.name || a['development-description'] || '—', 60);
+        const stat  = a['application-status'] || a.status || '—';
+        const date  = a['decision-date'] || a['application-date'] || '—';
+        const cls   = statusClass(stat);
+        html += `<tr>
+          <td class="plan-ref">${ref}</td>
+          <td>${desc}</td>
+          <td class="${cls}">${stat}</td>
+          <td>${date}</td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      if (apps.length > 8) {
+        html += `<span style="font-size:11px;color:#666">${apps.length - 8} more not shown</span>`;
+      }
+    } else {
+      html += `<p class="no-data">No planning applications found in dataset.</p>`;
+    }
+
+    if (entities.length > 0) {
+      html += `<div style="margin-top:10px;font-size:11px;color:#888">
+        <strong style="color:#c8a96e">Policy designations:</strong><br>
+        ${entities.map(e => e.name || e['organisation-entity'] || e.entity).filter(Boolean).join(', ')}
+      </div>`;
+    }
+
+    // Link to council portal
+    const councilUrl = buildCouncilUrl(lat, lon, siteData.address);
+    html += `<a href="${councilUrl}" target="_blank" class="view-all-link">View full planning history on council portal ↗</a>`;
+
+    body.className = 'card-body';
+    body.innerHTML = html;
+    statusEl.textContent = `${apps.length} apps`;
+  } catch(e) {
+    body.className = 'card-body';
+    body.innerHTML = `<p class="no-data">Could not load planning data. <a href="https://www.planning.data.gov.uk/" target="_blank" class="ext-link">Visit planning.data.gov.uk ↗</a></p>`;
+    statusEl.textContent = 'Error';
+  }
+}
+
+function statusClass(s) {
+  const l = (s || '').toLowerCase();
+  if (l.includes('approv') || l.includes('grant') || l.includes('consent')) return 'plan-status-approved';
+  if (l.includes('refus') || l.includes('reject')) return 'plan-status-refused';
+  if (l.includes('withdraw')) return 'plan-status-withdrawn';
+  return 'plan-status-pending';
+}
+
+function buildCouncilUrl(lat, lon, address) {
+  // Generic fallback to PA search
+  return `https://www.planning.data.gov.uk/map/#${lat},${lon},17z`;
+}
+
+// ── FLOOD RISK ─────────────────────────────────────────────
+async function fetchFlood(lat, lon) {
+  const body = document.getElementById('body-flood');
+  const statusEl = document.getElementById('status-flood');
+  try {
+    // EA flood zones
+    const url = `https://environment.data.gov.uk/flood-monitoring/id/floodAreas?lat=${lat}&long=${lon}&dist=1`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const areas = data.items || [];
+
+    // Also check flood risk from planning data
+    const url2 = `https://www.planning.data.gov.uk/entity.json?dataset=flood-risk-zone&entries=current&longitude=${lon}&latitude=${lat}&limit=5`;
+    let zones = [];
+    try {
+      const res2 = await fetch(url2);
+      const d2 = await res2.json();
+      zones = d2.entities || [];
+    } catch(e) {}
+
+    siteData.floodAreas = areas;
+    siteData.floodZones = zones;
+
+    let html = '';
+    if (zones.length > 0) {
+      zones.forEach(z => {
+        const name = z.name || z['flood-risk-level'] || z.entity || 'Flood Risk Zone';
+        const level = (z.name || '').toLowerCase();
+        let badge = 'badge-blue';
+        if (level.includes('zone 3') || level.includes('high')) badge = 'badge-red';
+        else if (level.includes('zone 2') || level.includes('medium')) badge = 'badge-amber';
+        else if (level.includes('zone 1') || level.includes('low')) badge = 'badge-green';
+        html += `<span class="badge ${badge}">${name}</span>`;
+      });
+      html += '<br><br>';
+    }
+
+    if (areas.length > 0) {
+      html += areas.map(a =>
+        `<div style="margin-bottom:4px;font-size:11px">
+          <span class="badge badge-amber">${a.label || a.notation || 'Flood Alert Area'}</span>
+          ${a.description || ''}
+        </div>`
+      ).join('');
+    }
+
+    if (zones.length === 0 && areas.length === 0) {
+      html = `<span class="badge badge-green">Zone 1 — Low Risk</span>
+              <br><p style="margin-top:8px;font-size:11px;color:#888">No flood zones or alert areas found within 1km of this site.</p>`;
+    }
+
+    html += `<a href="https://check-long-term-flood-risk.service.gov.uk/map?easting=${lonToEasting(lon)}&northing=${latToNorthing(lat)}&map=SurfaceWater" target="_blank" class="view-all-link">Check full flood risk map ↗</a>`;
+
+    body.className = 'card-body';
+    body.innerHTML = html;
+    const riskLabel = zones.length > 0 ? zones[0].name || 'Zone found' : (areas.length > 0 ? 'Alert areas' : 'Zone 1');
+    statusEl.textContent = riskLabel;
+  } catch(e) {
+    body.className = 'card-body';
+    body.innerHTML = `<p class="no-data">Could not load flood data. <a href="https://check-long-term-flood-risk.service.gov.uk/" target="_blank" class="ext-link">Check manually ↗</a></p>`;
+    statusEl.textContent = 'Error';
+  }
+}
+
+// Rough BNG conversion for flood risk map link
+function lonToEasting(lon) { return Math.round(400000 + (lon + 2) * 111320 * Math.cos(51.5 * Math.PI / 180)); }
+function latToNorthing(lat) { return Math.round((-100000) + (lat - 49) * 111320); }
+
+// ── CONSERVATION AREAS ─────────────────────────────────────
+async function fetchConservation(lat, lon) {
+  const body = document.getElementById('body-conservation');
+  const statusEl = document.getElementById('status-conservation');
+  try {
+    const url = `https://www.planning.data.gov.uk/entity.json?dataset=conservation-area&entries=current&longitude=${lon}&latitude=${lat}&limit=10`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const areas = data.entities || [];
+
+    siteData.conservationAreas = areas;
+
+    if (areas.length === 0) {
+      body.className = 'card-body';
+      body.innerHTML = `<span class="badge badge-green">None within search area</span>
+        <br><p style="margin-top:8px;font-size:11px;color:#888">No conservation areas found intersecting or adjacent to this site.</p>`;
+      statusEl.textContent = 'None';
+      return;
+    }
+
+    let html = '';
+    areas.forEach(a => {
+      const name = a.name || a.reference || 'Conservation Area';
+      const lpa  = a['local-planning-authority'] || a.organisation || '';
+
+      // Add polygon to map if geometry available
+      if (a.geometry) {
+        try {
+          const geojson = typeof a.geometry === 'string' ? JSON.parse(a.geometry) : a.geometry;
+          L.geoJSON(geojson, {
+            style: { color: '#c8a96e', weight: 2, fillColor: '#c8a96e', fillOpacity: 0.08 }
+          }).addTo(conservationLayerGroup).bindPopup(`<b>${name}</b>`);
+        } catch(e) {}
+      }
+
+      html += `<div style="padding:5px 0;border-bottom:1px solid #222;font-size:12px">
+        <span class="badge badge-amber">CA</span>
+        <strong>${name}</strong>
+        ${lpa ? `<span style="color:#666;font-size:10px;margin-left:6px">${lpa}</span>` : ''}
+      </div>`;
+    });
+
+    html += `<a href="https://historicengland.org.uk/listing/the-list/map-search/?lat=${lat}&lng=${lon}&r=500" target="_blank" class="view-all-link">View on Historic England map ↗</a>`;
+
+    body.className = 'card-body';
+    body.innerHTML = html;
+    statusEl.textContent = `${areas.length} found`;
+  } catch(e) {
+    body.className = 'card-body';
+    body.innerHTML = `<p class="no-data">Could not load conservation area data.</p>`;
+    statusEl.textContent = 'Error';
+  }
+}
+
+// ── LISTED BUILDINGS ───────────────────────────────────────
+async function fetchListed(lat, lon) {
+  const body = document.getElementById('body-listed');
+  const statusEl = document.getElementById('status-listed');
+  try {
+    const url = `https://www.planning.data.gov.uk/entity.json?dataset=listed-building&entries=current&longitude=${lon}&latitude=${lat}&limit=25`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const buildings = data.entities || [];
+
+    siteData.listedBuildings = buildings;
+
+    if (buildings.length === 0) {
+      body.className = 'card-body';
+      body.innerHTML = `<span class="badge badge-grey">None found</span>
+        <p style="margin-top:8px;font-size:11px;color:#888">No listed buildings found within search area.</p>`;
+      statusEl.textContent = 'None';
+      return;
+    }
+
+    let html = '';
+    buildings.forEach(b => {
+      const name  = b.name || 'Listed Building';
+      const grade = b['listed-building-grade'] || b.grade || '';
+      const gradeClass = grade === 'I' ? 'lb-grade-I' : (grade === 'II*' ? 'lb-grade-II*' : 'lb-grade-II');
+
+      // Add marker to map
+      if (b.point || b.latitude) {
+        const bLat = b.latitude || (b.point && parsePoint(b.point)[1]);
+        const bLon = b.longitude || (b.point && parsePoint(b.point)[0]);
+        if (bLat && bLon) {
+          const colour = grade === 'I' ? '#ff4444' : (grade === 'II*' ? '#ff8800' : '#88cc44');
+          L.circleMarker([bLat, bLon], {
+            radius: 6, color: colour, fillColor: colour, fillOpacity: 0.8, weight: 1.5
+          }).addTo(listedLayerGroup).bindPopup(`<b>${name}</b><br>Grade ${grade}`);
+        }
+      }
+
+      html += `<div class="lb-item">
+        <span class="lb-grade ${gradeClass}">Grade ${grade || '?'}</span>
+        <span>${name}</span>
+      </div>`;
+    });
+
+    html += `<a href="https://historicengland.org.uk/listing/the-list/map-search/?lat=${lat}&lng=${lon}&r=500" target="_blank" class="view-all-link">View on National Heritage List ↗</a>`;
+
+    body.className = 'card-body';
+    body.innerHTML = html;
+    statusEl.textContent = `${buildings.length} buildings`;
+  } catch(e) {
+    body.className = 'card-body';
+    body.innerHTML = `<p class="no-data">Could not load listed building data.</p>`;
+    statusEl.textContent = 'Error';
+  }
+}
+
+function parsePoint(pt) {
+  if (!pt) return [null, null];
+  const m = pt.match(/POINT\s*\(([^ ]+)\s+([^ )]+)\)/i);
+  return m ? [parseFloat(m[1]), parseFloat(m[2])] : [null, null];
+}
+
+// ── TRANSPORT ──────────────────────────────────────────────
+async function fetchTransport(lat, lon) {
+  const body = document.getElementById('body-transport');
+  const statusEl = document.getElementById('status-transport');
+  try {
+    // Try TfL first (London only)
+    let ptal = null;
+    let tflStops = [];
+    try {
+      const tflRes = await fetch(`https://api.tfl.gov.uk/StopPoint?lat=${lat}&lon=${lon}&radius=800&stopTypes=NaptanMetroStation,NaptanRailStation,NaptanPublicBusCoachTram&returnLines=false&useStopPointHierarchy=true`);
+      const tflData = await tflRes.json();
+      tflStops = tflData.stopPoints || [];
+    } catch(e) {}
+
+    // Overpass for all UK transport stops
+    const overpassUrl = `https://overpass-api.de/api/interpreter?data=[out:json][timeout:10];(node["railway"~"station|halt"](around:800,${lat},${lon});node["public_transport"="station"](around:800,${lat},${lon}););out;`;
+    let osmStops = [];
+    try {
+      const osmRes = await fetch(overpassUrl);
+      const osmData = await osmRes.json();
+      osmStops = osmData.elements || [];
+    } catch(e) {}
+
+    // Also get bus stops
+    const busUrl = `https://overpass-api.de/api/interpreter?data=[out:json][timeout:8];node["highway"="bus_stop"](around:400,${lat},${lon});out;`;
+    let busStops = [];
+    try {
+      const busRes = await fetch(busUrl);
+      const busData = await busRes.json();
+      busStops = busData.elements || [];
+    } catch(e) {}
+
+    siteData.transport = { tflStops, osmStops, busStops };
+
+    // PTAL estimation based on number and type of stops
+    const stationCount = osmStops.length;
+    const busCount = busStops.length;
+    const estimatedPtal = estimatePtal(stationCount, busCount);
+
+    let html = '';
+
+    // PTAL display
+    html += `<div style="margin-bottom:12px">
+      <div style="font-size:20px;font-weight:700;color:${ptalColour(estimatedPtal)};margin-bottom:4px">
+        PTAL ${estimatedPtal}
+        <span style="font-size:11px;font-weight:400;color:#666;margin-left:6px">${ptalLabel(estimatedPtal)}</span>
+      </div>
+      <div class="ptal-bar">${[1,2,3,4,5,6].map(n =>
+        `<div class="ptal-block ${n <= estimatedPtal ? 'active-' + n : ''}"></div>`
+      ).join('')}</div>
+      <div class="ptal-label">${stationCount} station${stationCount !== 1 ? 's' : ''} · ${busCount} bus stop${busCount !== 1 ? 's' : ''} within 400–800m
+        ${stationCount === 0 ? ' <span style="color:#888">(estimate — check TfL tool for London sites)</span>' : ''}
+      </div>
+    </div>`;
+
+    // Nearby stations
+    const allStops = [...osmStops.slice(0, 6).map(s => ({
+      name: s.tags?.name || s.tags?.['official_name'] || 'Station',
+      mode: guessMode(s.tags),
+      dist: haversine(lat, lon, s.lat, s.lon)
+    }))].sort((a, b) => a.dist - b.dist);
+
+    if (allStops.length > 0) {
+      html += allStops.map(s => `
+        <div class="transport-item">
+          <div class="transport-mode mode-${s.mode}">${s.mode.substring(0,3).toUpperCase()}</div>
+          <div style="flex:1">${s.name}</div>
+          <div style="color:#666;font-size:10px">${s.dist}m</div>
+        </div>`).join('');
+    } else if (tflStops.length > 0) {
+      html += tflStops.slice(0, 5).map(s => `
+        <div class="transport-item">
+          <div class="transport-mode mode-${s.modes?.[0] || 'unknown'}">${(s.modes?.[0] || '?').substring(0,3).toUpperCase()}</div>
+          <div style="flex:1">${s.commonName}</div>
+        </div>`).join('');
+    } else {
+      html += `<p class="no-data" style="margin-top:8px">No stations found within 800m. Rural or edge-of-town location.</p>`;
+    }
+
+    html += `<a href="https://tfl.gov.uk/plan-a-journey/?to=${lat},${lon}" target="_blank" class="view-all-link">Plan a journey from this site (TfL) ↗</a>`;
+
+    body.className = 'card-body';
+    body.innerHTML = html;
+    statusEl.textContent = `PTAL ${estimatedPtal}`;
+  } catch(e) {
+    body.className = 'card-body';
+    body.innerHTML = `<p class="no-data">Could not load transport data.</p>`;
+    statusEl.textContent = 'Error';
+  }
+}
+
+function estimatePtal(stations, buses) {
+  if (stations >= 3) return 6;
+  if (stations >= 2) return 5;
+  if (stations >= 1 && buses >= 5) return 4;
+  if (stations >= 1 && buses >= 2) return 3;
+  if (stations >= 1) return 3;
+  if (buses >= 6) return 3;
+  if (buses >= 3) return 2;
+  if (buses >= 1) return 1;
+  return 1;
+}
+
+function ptalLabel(n) {
+  return ['','Very Poor','Poor','Moderate','Good','Very Good','Excellent'][n] || '—';
+}
+
+function ptalColour(n) {
+  return ['#888','#cc0000','#cc5500','#cc9900','#88aa00','#44aa00','#00aa00'][n] || '#888';
+}
+
+function guessMode(tags) {
+  if (!tags) return 'unknown';
+  const railway = tags.railway || '';
+  const network = (tags.network || '').toLowerCase();
+  if (network.includes('underground') || network.includes('london') || tags.subway === 'yes') return 'tube';
+  if (railway === 'station') return 'rail';
+  if (railway === 'halt') return 'rail';
+  if (tags.tram === 'yes' || railway === 'tram_stop') return 'tram';
+  return 'rail';
+}
+
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLon/2)**2;
+  return Math.round(R * 2 * Math.asin(Math.sqrt(a)));
+}
+
+// ── TREE PRESERVATION ORDERS ──────────────────────────────
+async function fetchTPO(lat, lon) {
+  const body = document.getElementById('body-tpo');
+  const statusEl = document.getElementById('status-tpo');
+  try {
+    const url = `https://www.planning.data.gov.uk/entity.json?dataset=tree-preservation-order,tree-preservation-zone&entries=current&longitude=${lon}&latitude=${lat}&limit=15`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const tpos = data.entities || [];
+
+    siteData.tpos = tpos;
+
+    if (tpos.length === 0) {
+      body.className = 'card-body';
+      body.innerHTML = `<span class="badge badge-green">None found</span>
+        <p style="margin-top:8px;font-size:11px;color:#888">No TPOs found within search area.</p>`;
+      statusEl.textContent = 'None';
+      return;
+    }
+
+    body.className = 'card-body';
+    body.innerHTML = `<span class="badge badge-amber">${tpos.length} TPO${tpos.length !== 1 ? 's' : ''} found</span>
+      <div style="margin-top:8px">
+        ${tpos.slice(0, 6).map(t =>
+          `<div style="font-size:11px;padding:3px 0;border-bottom:1px solid #222">
+            ${t.name || t.reference || 'Tree Preservation Order'}
+          </div>`
+        ).join('')}
+      </div>`;
+    statusEl.textContent = `${tpos.length} found`;
+  } catch(e) {
+    body.className = 'card-body';
+    body.innerHTML = `<p class="no-data">Could not load TPO data.</p>`;
+    statusEl.textContent = 'Error';
+  }
+}
+
+// ── LOCAL PLANNING POLICY ──────────────────────────────────
+async function fetchLPA(lat, lon) {
+  const body     = document.getElementById('body-lpa');
+  const statusEl = document.getElementById('status-lpa');
+  try {
+    // Reverse geocode via postcodes.io to get LPA name + postcode
+    const res  = await fetch(`https://api.postcodes.io/postcodes?lon=${lon}&lat=${lat}&radius=100&limit=1`);
+    const data = await res.json();
+
+    let lpaName = '', postcode = '', lpaCode = '';
+    if (data.result && data.result.length > 0) {
+      const r  = data.result[0];
+      lpaName  = r.admin_district || '';
+      postcode = r.postcode       || '';
+      lpaCode  = (r.codes && r.codes.admin_district) || '';
+    }
+
+    siteData.lpa = { name: lpaName, postcode, code: lpaCode };
+
+    const policyUrl       = getLPAPolicyMapUrl(lpaName, postcode);
+    const planningDataUrl = `https://www.planning.data.gov.uk/map/#${lat},${lon},17z`;
+
+    // Enable Policies Map button on map
+    const pmBtn = document.getElementById('btn-policies');
+    if (pmBtn) { pmBtn.disabled = false; pmBtn._policyUrl = policyUrl; }
+
+    let html = '';
+    if (lpaName) {
+      html += `<div style="margin-bottom:10px;">
+        <div style="font-size:13px;font-weight:700;color:#e8e8e8;margin-bottom:2px;">${lpaName}</div>
+        ${postcode ? `<div style="font-size:11px;color:#666;">Nearest postcode: <strong style="color:#aaa;">${postcode}</strong></div>` : ''}
+      </div>`;
+    }
+
+    html += `<div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+      <a href="${policyUrl}" target="_blank"
+         style="display:block;background:#2a2218;border:1px solid #c8a96e;border-radius:4px;padding:9px 12px;color:#c8a96e;text-decoration:none;font-size:12px;font-weight:600;text-align:center;line-height:1.3;">
+        🗺 Open ${lpaName || 'Council'} Policies Map ↗
+      </a>
+      <a href="${planningDataUrl}" target="_blank"
+         style="display:block;background:#252525;border:1px solid #333;border-radius:4px;padding:7px 12px;color:#aaa;text-decoration:none;font-size:11px;text-align:center;">
+        📊 National Designations Map (planning.data.gov.uk) ↗
+      </a>
+    </div>
+    <div style="margin-top:10px;font-size:11px;color:#666;line-height:1.6;">
+      The policies map shows site allocations, development zones and local plan designations.
+      ${postcode ? `Enter postcode <strong style="color:#888;">${postcode}</strong> into the map to zoom to this site.` : ''}
+    </div>`;
+
+    body.className   = 'card-body';
+    body.innerHTML   = html;
+    statusEl.textContent = lpaName ? lpaName.replace(/^.*\s/, '') : '—';
+  } catch(e) {
+    body.className   = 'card-body';
+    body.innerHTML   = `<p class="no-data">Could not detect local planning authority. <a href="https://www.planning.data.gov.uk/map/" target="_blank" class="ext-link">View national map ↗</a></p>`;
+    statusEl.textContent = 'Error';
+  }
+}
+
+function getLPAPolicyMapUrl(adminDistrict, postcode) {
+  if (!adminDistrict) return 'https://www.planning.data.gov.uk/map/';
+  const norm = adminDistrict.toLowerCase()
+    .replace(/^london borough of /, '')
+    .replace(/^royal borough of /, '')
+    .replace(/^city of /, '')
+    .replace(/^metropolitan borough of /, '')
+    .replace(/^borough of /, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const MAPS = {
+    // ── London Boroughs ──────────────────────────────────
+    'hackney':               'https://gis.hackney.gov.uk/hackneymaps/',
+    'tower hamlets':         'https://www.towerhamlets.gov.uk/lgnl/planning_and_building_control/planning_policy/local_plan/local_plan_map.aspx',
+    'islington':             'https://www.islington.gov.uk/planning/planning-policy/interactive-map',
+    'camden':                'https://www.camden.gov.uk/interactive-policies-map',
+    'southwark':             'https://www.southwark.gov.uk/planning/planning-policy/local-plan',
+    'lambeth':               'https://www.lambeth.gov.uk/planning-building-control/planning-policy/local-plan',
+    'hillingdon':            'https://maps.hillingdon.gov.uk/hillingdon/',
+    'hammersmith and fulham':'https://www.lbhf.gov.uk/planning/planning-policy/local-plan',
+    'kensington and chelsea':'https://www.rbkc.gov.uk/planning-and-building-control/planning-policy',
+    'westminster':           'https://www.westminster.gov.uk/planning-and-building-control/planning-policy-and-guidance/westminster-city-plan',
+    'wandsworth':            'https://www.wandsworth.gov.uk/planning-and-buildings/planning-policy',
+    'lewisham':              'https://www.lewisham.gov.uk/myservices/planning/policy/Pages/Lewisham-Local-Plan.aspx',
+    'greenwich':             'https://royalgreenwich.gov.uk/planning-policy',
+    'newham':                'https://maps.newham.gov.uk/localplan/',
+    'waltham forest':        'https://www.walthamforest.gov.uk/planning-and-development/planning-policy/local-plan',
+    'haringey':              'https://www.haringey.gov.uk/planning-and-development/planning-policy/haringey-local-plan',
+    'enfield':               'https://www.enfield.gov.uk/planning-policy',
+    'barnet':                'https://www.barnet.gov.uk/planning-and-building-control/planning-policy/barnet-local-plan',
+    'brent':                 'https://www.brent.gov.uk/planning-and-building-control/planning-policy',
+    'ealing':                'https://www.ealing.gov.uk/info/201086/planning_policy',
+    'harrow':                'https://www.harrow.gov.uk/planning-and-development/planning-policy',
+    'hounslow':              'https://www.hounslow.gov.uk/planning-and-building-control/planning-policy',
+    'richmond upon thames':  'https://www.richmond.gov.uk/planning_and_development/planning_policy',
+    'kingston upon thames':  'https://www.kingston.gov.uk/planning-and-building-control/planning-policy',
+    'merton':                'https://www.merton.gov.uk/planning-and-buildings/planning-policy',
+    'sutton':                'https://www.sutton.gov.uk/planning-and-building-control/planning-policy',
+    'croydon':               'https://www.croydon.gov.uk/planning-and-building-control/planning-policy',
+    'bromley':               'https://www.bromley.gov.uk/planning-and-building-control/planning-policy',
+    'bexley':                'https://www.bexley.gov.uk/planning-and-building-control/planning-policy',
+    'havering':              'https://www.havering.gov.uk/planning-and-building-control/planning-policy',
+    'barking and dagenham':  'https://www.barking-dagenham.gov.uk/planning-and-building-control/planning-policy',
+    'redbridge':             'https://www.redbridge.gov.uk/planning-and-building-control/planning-policy',
+    'city of london':        'https://www.cityoflondon.gov.uk/services/planning/planning-policy/city-plan-2036',
+    // ── Major English Cities ──────────────────────────────
+    'birmingham':            'https://www.birmingham.gov.uk/info/20066/planning_policy',
+    'manchester':            'https://www.manchester.gov.uk/info/200074/planning',
+    'leeds':                 'https://www.leeds.gov.uk/planning/planning-policy',
+    'sheffield':             'https://www.sheffield.gov.uk/planning/planning-policy',
+    'bristol':               'https://www.bristol.gov.uk/planning-and-building-regulations/planning-policy',
+    'bristol, city of':      'https://www.bristol.gov.uk/planning-and-building-regulations/planning-policy',
+    'liverpool':             'https://www.liverpool.gov.uk/planning/planning-policy',
+    'oxford':                'https://www.oxford.gov.uk/planningpolicy',
+    'cambridge':             'https://www.cambridge.gov.uk/planningpolicy',
+    'reading':               'https://www.reading.gov.uk/planning/planning-policy',
+    'brighton and hove':     'https://www.brighton-hove.gov.uk/planning/planning-policy',
+    'coventry':              'https://www.coventry.gov.uk/planning-policy',
+    'nottingham':            'https://www.nottinghamcity.gov.uk/planning-and-building-control/planning-policy',
+    'leicester':             'https://www.leicester.gov.uk/planning-and-building/planning-policy',
+    'newcastle upon tyne':   'https://www.newcastle.gov.uk/planning-policy',
+    'sunderland':            'https://www.sunderland.gov.uk/planning-policy',
+    'salford':               'https://www.salford.gov.uk/planning-and-development/planning-policy',
+    'trafford':              'https://www.trafford.gov.uk/planning/planning-policy',
+    'stockport':             'https://www.stockport.gov.uk/planning-policy',
+    'wolverhampton':         'https://www.wolverhampton.gov.uk/planning-and-building-control/planning-policy',
+    'norwich':               'https://www.norwich.gov.uk/planning-policy',
+    'ipswich':               'https://www.ipswich.gov.uk/planning-policy',
+  };
+
+  if (MAPS[norm]) return MAPS[norm];
+
+  // Fallback: Google search for the council's policies map
+  return `https://www.google.com/search?q=${encodeURIComponent(adminDistrict + ' local plan policies map interactive')}`;
+}
+
+function openPoliciesMap() {
+  const pmBtn = document.getElementById('btn-policies');
+  const lat   = siteLatLon ? siteLatLon.lat : 51.5;
+  const lon   = siteLatLon ? siteLatLon.lon : -0.09;
+  const url   = (pmBtn && pmBtn._policyUrl) || `https://www.planning.data.gov.uk/map/#${lat},${lon},17z`;
+  window.open(url, '_blank');
+}
+
+// ── RE-RUN FROM DRAGGED PIN ─────────────────────────────────
+function rerunFromPin() {
+  const nudge = document.getElementById('rerun-nudge');
+  if (nudge) nudge.style.display = 'none';
+  runAnalysis();
+}
+
+// ── STREET VIEW ────────────────────────────────────────────
+function openStreetView() {
+  if (!siteLatLon) return;
+  const { lat, lon } = siteLatLon;
+  window.open(`https://www.google.com/maps/@${lat},${lon},3a,90y,0h,90t/data=!3m6!1e1!3m4!1sAF1QipN!2e10!7i16384!8i8192`, '_blank');
+}
+
+// ── GAMMA REPORT ───────────────────────────────────────────
+// ── FOLDER ACCESS ──────────────────────────────────────────
+let _folderHandle = null;
+
+async function requestFolderAccess() {
+  try {
+    _folderHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+    localStorage.setItem('sitemaxxer_folder_granted', '1');
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+async function writeToFolder(filename, content) {
+  if (!_folderHandle) return false;
+  try {
+    const fh = await _folderHandle.getFileHandle(filename, { create: true });
+    const w  = await fh.createWritable();
+    await w.write(content);
+    await w.close();
+    return true;
+  } catch(e) { return false; }
+}
+
+async function readFromFolder(filename) {
+  if (!_folderHandle) return null;
+  try {
+    const fh   = await _folderHandle.getFileHandle(filename);
+    const file = await fh.getFile();
+    return await file.text();
+  } catch(e) { return null; }
+}
+
+async function deleteFromFolder(filename) {
+  if (!_folderHandle) return;
+  try { await _folderHandle.removeEntry(filename); } catch(e) {}
+}
+
+// ── GAMMA ONE-CLICK ────────────────────────────────────────
+async function openGammaModal() {
+  // If browser supports File System Access API, try one-click
+  if (window.showDirectoryPicker) {
+    document.getElementById('gamma-modal').classList.add('open');
+    document.getElementById('gamma-mode-auto').style.display = 'block';
+    document.getElementById('gamma-mode-manual').style.display = 'none';
+  } else {
+    // Fallback: manual copy-paste
+    const payload = buildGammaPayload();
+    document.getElementById('gamma-payload').value = payload;
+    document.getElementById('gamma-modal').classList.add('open');
+    document.getElementById('gamma-mode-auto').style.display = 'none';
+    document.getElementById('gamma-mode-manual').style.display = 'block';
+  }
+}
+
+async function triggerAutoGamma() {
+  const btn = document.getElementById('auto-gamma-btn');
+  btn.disabled = true;
+  btn.textContent = 'Requesting folder access…';
+
+  // Request access to the SiteMAXXER folder
+  if (!_folderHandle) {
+    const granted = await requestFolderAccess();
+    if (!granted) {
+      btn.disabled = false;
+      btn.textContent = '⚡ Generate Report Automatically';
+      document.getElementById('gamma-auto-status').textContent = 'Folder access cancelled. Use manual copy below.';
+      document.getElementById('gamma-mode-manual').style.display = 'block';
+      const payload = buildGammaPayload();
+      document.getElementById('gamma-payload').value = payload;
+      return;
+    }
+  }
+
+  btn.textContent = 'Writing site data…';
+
+  // Build the full payload as JSON
+  const payload = buildGammaPayload();
+  const json = JSON.stringify({
+    timestamp: new Date().toISOString(),
+    project:   document.getElementById('proj-name').value || '',
+    client:    document.getElementById('proj-client').value || '',
+    address:   siteData.address || '',
+    lat:       siteData.lat,
+    lon:       siteData.lon,
+    payload:   payload
+  }, null, 2);
+
+  const written = await writeToFolder('pending_report.json', json);
+
+  if (written) {
+    btn.textContent = '✓ Data saved — generating…';
+    document.getElementById('gamma-auto-status').innerHTML =
+      '✅ Site data saved to your SiteMAXXER folder.<br>' +
+      'Cowork will automatically pick this up and generate your Gamma report.<br>' +
+      '<span style="color:#888;font-size:11px">This usually takes 1–2 minutes. The report will open automatically in Gamma when ready.</span>';
+
+    // Start polling for the result
+    pollForReport(btn);
+  } else {
+    btn.disabled = false;
+    btn.textContent = '⚡ Generate Report Automatically';
+    document.getElementById('gamma-auto-status').textContent = 'Could not write to folder. Use manual copy below.';
+    document.getElementById('gamma-mode-manual').style.display = 'block';
+    const payload2 = buildGammaPayload();
+    document.getElementById('gamma-payload').value = payload2;
+  }
+}
+
+let _pollInterval = null;
+function pollForReport(btn) {
+  let attempts = 0;
+  _pollInterval = setInterval(async () => {
+    attempts++;
+    const result = await readFromFolder('report_ready.json');
+    if (result) {
+      clearInterval(_pollInterval);
+      try {
+        const data = JSON.parse(result);
+        const url  = data.gammaUrl || data.canvaUrl || data.url || '';
+        document.getElementById('gamma-auto-status').innerHTML =
+          `✅ <strong>Your Gamma report is ready!</strong><br>` +
+          `<a href="${url}" target="_blank" style="color:#c8a96e;font-size:14px;font-weight:700">▶ Open Gamma Report ↗</a>`;
+        btn.textContent = '✓ Report ready';
+        // Auto-open
+        if (url) window.open(url, '_blank');
+      } catch(e) {
+        document.getElementById('gamma-auto-status').innerHTML =
+          '✅ Report generated — check your SiteMAXXER folder for <strong>report_ready.json</strong>.';
+      }
+      // Clean up
+      await deleteFromFolder('report_ready.json');
+    } else if (attempts > 60) {
+      clearInterval(_pollInterval);
+      document.getElementById('gamma-auto-status').textContent =
+        'Timed out waiting for report. Make sure Cowork is running, or use the manual copy below.';
+      document.getElementById('gamma-mode-manual').style.display = 'block';
+      const p = buildGammaPayload();
+      document.getElementById('gamma-payload').value = p;
+    }
+  }, 5000); // check every 5 seconds
+}
+
+function closeGammaModal() {
+  document.getElementById('gamma-modal').classList.remove('open');
+  if (_pollInterval) { clearInterval(_pollInterval); _pollInterval = null; }
+}
+
+function copyGammaPayload() {
+  const ta = document.getElementById('gamma-payload');
+  ta.select();
+  document.execCommand('copy');
+  const btn = document.querySelector('.modal-btn.primary');
+  btn.textContent = '✓ Copied!';
+  setTimeout(() => btn.textContent = '📋 Copy Data', 2000);
+}
+
+function buildGammaPayload() {
+  const proj = document.getElementById('proj-name').value || '(unnamed project)';
+  const client = document.getElementById('proj-client').value || '(client TBC)';
+  const d = siteData;
+
+  const conservationNames = (d.conservationAreas || []).map(a => a.name).filter(Boolean).join(', ') || 'None identified';
+  const listedSummary = (d.listedBuildings || []).map(b => `${b.name} (Grade ${b['listed-building-grade'] || '?'})`).join('; ') || 'None identified';
+  const floodSummary = (d.floodZones || []).map(z => z.name).join(', ') || 'Zone 1 — Low Risk';
+  const transportSummary = (d.transport?.osmStops || []).slice(0, 3).map(s => s.tags?.name).filter(Boolean).join(', ') || 'See transport card';
+
+  const lpaName     = (d.lpa && d.lpa.name)     || '';
+  const lpaPostcode = (d.lpa && d.lpa.postcode) || '';
+  const policyUrl   = lpaName ? getLPAPolicyMapUrl(lpaName, lpaPostcode) : 'https://www.planning.data.gov.uk/map/';
+
+  return `SITEMAXXER REPORT DATA
+Project: ${proj}
+Client: ${client}
+Address: ${d.address || ''}
+Coordinates: ${d.lat}, ${d.lon}
+Date: ${d.date || new Date().toLocaleDateString('en-GB')}
+
+LOCAL PLANNING AUTHORITY
+${lpaName || 'Unknown'}${lpaPostcode ? ` — Postcode: ${lpaPostcode}` : ''}
+Policies Map: ${policyUrl}
+
+PLANNING HISTORY
+Applications found: ${(d.planningApps || []).length}
+${(d.planningApps || []).slice(0, 5).map(a => `- ${a.reference || ''}: ${a.name || ''} [${a['application-status'] || '—'}]`).join('\n')}
+
+FLOOD RISK
+${floodSummary}
+
+CONSERVATION AREAS
+${conservationNames}
+
+LISTED BUILDINGS
+${listedSummary}
+
+TRANSPORT ACCESSIBILITY
+Estimated PTAL: ${estimatePtal((d.transport?.osmStops || []).length, (d.transport?.busStops || []).length)}
+Nearby stations: ${transportSummary}
+
+TREE PRESERVATION ORDERS
+${(d.tpos || []).length > 0 ? (d.tpos || []).map(t => t.name || t.reference).join(', ') : 'None identified'}
+
+---
+To generate the Gamma report: paste this into a Cowork session and say
+"Generate a SiteMAXXER Gamma report from this data in the style of the Ackroyd Lowrie pre-application document."`;
+}
+
+function truncate(s, n) { return s && s.length > n ? s.substring(0, n) + '…' : (s || ''); }
+
+// ── INIT ───────────────────────────────────────────────────
+initMap();
+
+// Pre-fill from URL params (when launched from AL_Fee_Tool)
+(function() {
+  const p = new URLSearchParams(window.location.search);
+  const addr = p.get('address');
+  const lat  = p.get('lat');
+  const lon  = p.get('lon');
+  const proj = p.get('project');
+  const cli  = p.get('client');
+  if (addr) document.getElementById('address-input').value = addr;
+  if (proj) document.getElementById('proj-name').value = proj;
+  if (cli)  document.getElementById('proj-client').value = cli;
+  if (addr && lat && lon) {
+    selectAddress(addr, lat, lon);
+    // Auto-run analysis after a short delay
+    setTimeout(() => runAnalysis(), 500);
+  }
+})();
+</script>
+</body>
+</html>

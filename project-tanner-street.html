@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tanner Street Mixed-Use · AL Tracker</title>
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --muted:#6b6b6b;
+    --line:#e5e5e5;
+    --bg:#fafafa;
+    --green:#1a7a3e;
+    --green-bg:#e8f5ec;
+    --blue:#1c6aa3;
+    --blue-bg:#e4f0f9;
+    --amber:#b8730d;
+    --amber-bg:#fdf2e0;
+    --red:#b02a37;
+    --red-bg:#fbeaec;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .site-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;}
+  .site-nav{max-width:1400px;margin:0 auto;padding:14px 40px;display:flex;align-items:center;gap:32px;}
+  .brand-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);}
+  .brand-link svg{width:32px;height:32px;}
+  .brand-text{font-weight:600;font-size:14px;letter-spacing:0.02em;line-height:1.15;}
+  .brand-text span{display:block;color:var(--muted);font-weight:400;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;margin-top:1px;}
+  .main-nav{flex:1;display:flex;gap:4px;margin-left:16px;align-items:center;}
+  .main-nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:6px;transition:all 0.15s;}
+  .main-nav a:hover{color:var(--ink);background:#f5f5f5;}
+  .main-nav a.active{color:var(--ink);background:#f0f0f0;}
+  .main-nav .crumb{color:var(--muted);font-size:13px;margin-left:6px;padding:8px 14px;}
+  .main-nav .crumb::before{content:"/";color:#d5d5d5;margin-right:8px;}
+  .user-avatar{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;}
+  main{max-width:1200px;margin:0 auto;padding:24px 40px;}
+
+  /* Project header */
+  .project-head{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:24px 28px;
+    margin-bottom:20px;
+  }
+  .project-title-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:18px;
+  }
+  .project-title{font-size:26px;font-weight:600;letter-spacing:-0.02em;margin-bottom:4px;}
+  .project-client{color:var(--muted);font-size:14px;}
+  .project-meta-grid{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:20px;
+    border-top:1px solid var(--line);
+    padding-top:18px;
+  }
+  .meta-item .lbl{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px;}
+  .meta-item .val{font-size:13px;font-weight:500;}
+  .meta-item .val.warn{color:var(--amber);}
+  .meta-item .val.good{color:var(--green);}
+
+  /* Alert */
+  .alert{
+    background:var(--red-bg);
+    border:1px solid #f4ccd0;
+    border-left:4px solid var(--red);
+    border-radius:6px;
+    padding:14px 18px;
+    margin-bottom:20px;
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+  }
+  .alert-icon{color:var(--red);font-size:18px;line-height:1;flex-shrink:0;margin-top:1px;font-weight:700;}
+  .alert-content h3{font-size:13px;font-weight:600;color:var(--red);margin-bottom:3px;}
+  .alert-content p{font-size:12px;color:#7a1c25;}
+
+  /* ============ STAGE TAB STRIP ============ */
+  .stage-tabs{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:6px;
+    margin-bottom:20px;
+    display:grid;
+    grid-template-columns:1.4fr repeat(8,1fr) 1.1fr;
+    gap:4px;
+  }
+  .stage-tab.overview-tab{
+    border-right:1px solid var(--line);
+    margin-right:4px;
+    padding-right:10px;
+  }
+  .stage-tab{
+    text-align:center;
+    padding:10px 6px;
+    background:#fff;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-family:inherit;
+    transition:all 0.15s;
+    position:relative;
+  }
+  .stage-tab:hover{background:#f5f5f5;}
+  .stage-tab .stage-num{
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink);
+    display:block;
+  }
+  .stage-tab .stage-name{
+    font-size:10px;
+    color:var(--muted);
+    display:block;
+    margin-top:2px;
+    line-height:1.2;
+  }
+  .stage-tab.done .stage-num{color:var(--green);}
+  .stage-tab.done::before{
+    content:"";
+    position:absolute;
+    top:6px;
+    right:6px;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--green);
+  }
+  .stage-tab.current::before{
+    content:"";
+    position:absolute;
+    top:6px;
+    right:6px;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--amber);
+  }
+  .stage-tab.active{
+    background:var(--ink);
+  }
+  .stage-tab.active .stage-num,
+  .stage-tab.active .stage-name{color:#fff;}
+  .stage-tab.active::before{background:#fff;}
+
+  /* ============ STAGE VIEW ============ */
+  .stage-view{display:none;}
+  .stage-view.active{display:block;}
+
+  .stage-view-head{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:20px 24px;
+    margin-bottom:16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .stage-view-head h2{font-size:20px;font-weight:600;letter-spacing:-0.01em;}
+  .stage-view-head .stage-tag{
+    display:inline-block;
+    background:#f0f0f0;
+    padding:3px 10px;
+    border-radius:4px;
+    font-size:11px;
+    font-weight:700;
+    color:var(--muted);
+    margin-right:10px;
+    letter-spacing:0.05em;
+  }
+  .stage-view-head .stage-tag.current{background:var(--amber);color:#fff;}
+  .stage-view-head .stage-tag.done{background:var(--green);color:#fff;}
+  .stage-progress-summary{
+    display:flex;
+    gap:18px;
+    align-items:center;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .stage-progress-summary .num{
+    font-weight:700;
+    color:var(--ink);
+  }
+
+  .stage-intro{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:14px 20px;
+    margin-bottom:16px;
+    font-size:13px;
+    color:var(--muted);
+    font-style:italic;
+  }
+
+  /* Card */
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    margin-bottom:16px;
+    overflow:hidden;
+  }
+  .card-head{
+    padding:16px 24px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .card-head h3{font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;}
+  .card-head .source{
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    font-weight:600;
+  }
+  .card-head .meta{color:var(--muted);font-size:12px;}
+  .primary-card{
+    border:2px solid var(--ink);
+  }
+  .primary-badge{
+    background:var(--ink);
+    color:#fff;
+    padding:2px 8px;
+    border-radius:3px;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:0.05em;
+  }
+
+  /* Tables */
+  table{width:100%;border-collapse:collapse;}
+  thead th{
+    text-align:left;
+    padding:10px 12px;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--muted);
+    font-weight:600;
+    background:#fafafa;
+    border-bottom:1px solid var(--line);
+  }
+  td{
+    padding:12px 12px;
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+    vertical-align:top;
+  }
+  td:first-child{padding-left:24px;}
+  td:last-child{padding-right:24px;}
+  tr:last-child td{border-bottom:none;}
+
+  .item-num{
+    color:var(--muted);
+    font-weight:600;
+    font-size:12px;
+    margin-right:6px;
+  }
+
+  /* Status indicators */
+  .status-dot{
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    display:inline-block;
+    flex-shrink:0;
+    vertical-align:middle;
+    margin-right:8px;
+  }
+  .status-done{background:var(--green);}
+  .status-progress{background:var(--blue);}
+  .status-awaiting{background:var(--amber);}
+  .status-risk{background:var(--red);}
+  .status-empty{background:#fff;border:1.5px solid #d5d5d5;}
+
+  .second-check-row{background:#fafafa;}
+  .second-check-row td{
+    font-weight:600;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--muted);
+    padding:10px 24px;
+  }
+
+  /* Pills */
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:3px 9px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:500;
+  }
+  .pill::before{content:"";width:5px;height:5px;border-radius:50%;display:inline-block;}
+  .pill-green{background:var(--green-bg);color:var(--green);}
+  .pill-green::before{background:var(--green);}
+  .pill-amber{background:var(--amber-bg);color:var(--amber);}
+  .pill-amber::before{background:var(--amber);}
+  .pill-red{background:var(--red-bg);color:var(--red);}
+  .pill-red::before{background:var(--red);}
+  .pill-blue{background:var(--blue-bg);color:var(--blue);}
+  .pill-blue::before{background:var(--blue);}
+  .pill-grey{background:#f0f0f0;color:var(--muted);}
+  .pill-grey::before{background:var(--muted);}
+
+  /* Legend */
+  .legend{
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    padding:10px 18px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:6px;
+    margin-bottom:16px;
+    font-size:11px;
+  }
+  .legend-item{display:flex;align-items:center;gap:6px;color:var(--muted);}
+  .legend-item .status-dot{margin-right:0;}
+
+  /* Overview tab cards */
+  .ov-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .ov-grid-full{grid-column:span 2;}
+  .brief-body{padding:18px 22px;font-size:13px;line-height:1.6;color:var(--ink);}
+  .brief-meta{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+    padding:14px 22px;
+    border-top:1px solid var(--line);
+    background:#fafafa;
+  }
+  .brief-meta .lbl{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;}
+  .brief-meta .val{font-size:13px;font-weight:500;}
+  .brief-meta a{color:var(--ink);text-decoration:underline;}
+
+  /* Compliance sub-headers */
+  .compliance-sub{
+    background:#f3f3f3;
+    padding:9px 22px;
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--ink);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .compliance-sub:first-child{border-top:none;}
+
+  /* Compliance status indicator legend */
+  .compliance-legend{
+    display:flex;
+    gap:14px;
+    padding:10px 22px;
+    background:#fafafa;
+    border-bottom:1px solid var(--line);
+    font-size:11px;
+    flex-wrap:wrap;
+  }
+  .compliance-legend-item{display:flex;align-items:center;gap:5px;color:var(--muted);}
+
+  /* Empty state */
+  .empty-state{
+    padding:48px 24px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+  }
+  .empty-state .icon{
+    font-size:32px;
+    color:#d5d5d5;
+    margin-bottom:12px;
+  }
+
+  /* Source / provenance badges */
+  .source-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:2px 7px;
+    border-radius:4px;
+    font-size:10px;
+    font-weight:500;
+    background:#eef4f9;
+    color:var(--blue);
+    margin-left:6px;
+    cursor:help;
+    vertical-align:middle;
+  }
+  .source-badge.gmail{background:#fce8e6;color:#a23529;}
+  .source-badge.minutes{background:#e8f4ec;color:var(--green);}
+  .source-badge.ai{background:#f1ecf7;color:#6f3da6;}
+
+  /* Stage kick-off banner */
+  .kickoff-banner{
+    background:linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+    color:#fff;
+    border-radius:8px;
+    padding:22px 24px;
+    margin-bottom:16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+  }
+  .kickoff-icon{
+    width:42px;
+    height:42px;
+    background:rgba(255,255,255,0.1);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+    flex-shrink:0;
+  }
+  .kickoff-body{flex:1;}
+  .kickoff-body h3{font-size:15px;font-weight:600;margin-bottom:3px;}
+  .kickoff-body p{font-size:12px;color:#c5c5c5;line-height:1.5;}
+  .kickoff-btn{
+    background:#fff;
+    color:#1a1a1a;
+    border:none;
+    padding:10px 18px;
+    border-radius:6px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:inherit;
+    white-space:nowrap;
+  }
+  .kickoff-btn:hover{background:#f0f0f0;}
+
+  /* Generate report button (per stage) */
+  .stage-actions{
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .gen-report-btn{
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    padding:8px 14px;
+    border-radius:6px;
+    font-size:12px;
+    font-weight:500;
+    cursor:pointer;
+    font-family:inherit;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .gen-report-btn:hover{background:#2a2a2a;}
+  .gen-report-btn svg{width:13px;height:13px;}
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.4);
+    display:none;
+    align-items:flex-start;
+    justify-content:center;
+    z-index:100;
+    padding:40px 20px;
+    overflow-y:auto;
+  }
+  .modal-overlay.active{display:flex;}
+  .modal{
+    background:#fff;
+    border-radius:10px;
+    max-width:640px;
+    width:100%;
+    box-shadow:0 25px 50px rgba(0,0,0,0.25);
+    overflow:hidden;
+  }
+  .modal-head{
+    padding:22px 28px 16px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+  }
+  .modal-head h2{font-size:18px;font-weight:600;letter-spacing:-0.01em;}
+  .modal-head p{font-size:13px;color:var(--muted);margin-top:4px;}
+  .modal-close{
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-size:24px;
+    line-height:1;
+    cursor:pointer;
+    padding:0 6px;
+  }
+  .modal-close:hover{color:var(--ink);}
+  .modal-body{padding:22px 28px;}
+  .modal-foot{
+    padding:16px 28px;
+    border-top:1px solid var(--line);
+    background:#fafafa;
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+  }
+  .btn{
+    padding:8px 16px;
+    border-radius:6px;
+    font-size:13px;
+    font-weight:500;
+    cursor:pointer;
+    font-family:inherit;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+  }
+  .btn-primary{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .btn-primary:hover{background:#2a2a2a;}
+
+  /* Agent question form */
+  .agent-intro{
+    background:var(--blue-bg);
+    border-left:3px solid var(--blue);
+    padding:12px 16px;
+    border-radius:4px;
+    margin-bottom:20px;
+    font-size:13px;
+    color:#0d4a73;
+  }
+  .agent-intro strong{color:var(--blue);}
+  .form-q{margin-bottom:18px;}
+  .form-q label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:var(--ink);}
+  .form-q .hint{font-size:11px;color:var(--muted);margin-bottom:6px;display:block;}
+  .form-q input[type=text], .form-q select, .form-q textarea{
+    width:100%;
+    padding:9px 12px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-size:13px;
+    font-family:inherit;
+    color:var(--ink);
+  }
+  .form-q input:focus, .form-q select:focus, .form-q textarea:focus{
+    outline:none;
+    border-color:var(--ink);
+  }
+  .form-q .chips{display:flex;gap:6px;flex-wrap:wrap;}
+  .chip{
+    padding:6px 12px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    font-size:12px;
+    background:#fff;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .chip:hover{background:#fafafa;}
+  .chip.selected{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  /* Report preview in modal */
+  .report-preview{
+    background:#fafafa;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:18px 22px;
+    font-size:12px;
+    line-height:1.6;
+    max-height:340px;
+    overflow-y:auto;
+  }
+  .report-preview h4{
+    font-size:14px;
+    font-weight:600;
+    margin:14px 0 6px;
+    color:var(--ink);
+  }
+  .report-preview h4:first-child{margin-top:0;}
+  .report-preview ul{padding-left:18px;margin-bottom:8px;}
+  .report-preview li{margin-bottom:3px;}
+  .report-sources{
+    background:#e8f5ec;
+    border-radius:6px;
+    padding:10px 14px;
+    margin-top:12px;
+    font-size:12px;
+    color:var(--green);
+  }
+
+  /* Activity feed */
+  .activity-list{padding:0;}
+  .activity-row{
+    display:flex;
+    gap:12px;
+    padding:12px 24px;
+    border-bottom:1px solid var(--line);
+    align-items:flex-start;
+  }
+  .activity-row:last-child{border-bottom:none;}
+  .activity-icon{
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    font-size:13px;
+  }
+  .activity-icon.gmail{background:#fce8e6;color:#a23529;}
+  .activity-icon.minutes{background:var(--green-bg);color:var(--green);}
+  .activity-icon.ai{background:#f1ecf7;color:#6f3da6;}
+  .activity-body{flex:1;font-size:13px;line-height:1.5;}
+  .activity-time{color:var(--muted);font-size:11px;margin-top:2px;}
+  .activity-action{color:var(--blue);text-decoration:none;font-size:11px;font-weight:500;}
+  .activity-action:hover{text-decoration:underline;}
+
+  /* Toast */
+  .toast{
+    position:fixed;
+    bottom:24px;
+    right:24px;
+    background:var(--ink);
+    color:#fff;
+    padding:14px 20px;
+    border-radius:8px;
+    font-size:13px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+    display:none;
+    align-items:center;
+    gap:10px;
+    z-index:200;
+    max-width:380px;
+  }
+  .toast.active{display:flex;}
+  .toast-icon{color:var(--green);}
+
+  /* Lessons */
+  .lesson-intro-banner{
+    background:linear-gradient(135deg, #f1ecf7 0%, #e4f0f9 100%);
+    border:1px solid #d8c5ea;
+    padding:18px 22px;
+    border-radius:8px;
+    margin-bottom:18px;
+    display:flex;
+    gap:14px;
+    align-items:center;
+  }
+  .lesson-intro-icon{
+    font-size:24px;
+    flex-shrink:0;
+  }
+  .lesson-intro-body h3{font-size:14px;font-weight:600;margin-bottom:3px;color:#4a2879;}
+  .lesson-intro-body p{font-size:12px;color:#6b4a8e;line-height:1.5;}
+
+  .lesson-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    margin-bottom:12px;
+    padding:18px 22px;
+  }
+  .lesson-card.pushed{
+    border-left:3px solid var(--green);
+  }
+  .lesson-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:14px;
+    margin-bottom:6px;
+  }
+  .lesson-title{
+    font-size:14px;
+    font-weight:600;
+    line-height:1.4;
+  }
+  .lesson-meta{
+    display:flex;
+    gap:6px;
+    margin-bottom:8px;
+    flex-wrap:wrap;
+  }
+  .lesson-tag{
+    background:#f0f0f0;
+    color:var(--muted);
+    padding:2px 8px;
+    border-radius:4px;
+    font-size:10px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+  }
+  .lesson-tag.stage{background:#eef4f9;color:var(--blue);}
+  .lesson-tag.cat-planning{background:#fdf2e0;color:var(--amber);}
+  .lesson-tag.cat-programme{background:#fbeaec;color:var(--red);}
+  .lesson-tag.cat-fees{background:#f1ecf7;color:#6f3da6;}
+  .lesson-tag.cat-process{background:#e8f5ec;color:var(--green);}
+  .lesson-tag.cat-tech{background:#e4f0f9;color:var(--blue);}
+
+  .lesson-body{
+    font-size:13px;
+    color:var(--ink);
+    line-height:1.55;
+    margin-bottom:10px;
+  }
+  .lesson-foot{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-top:10px;
+    border-top:1px solid var(--line);
+    font-size:11px;
+  }
+  .lesson-attribution{color:var(--muted);}
+  .lesson-push-btn{
+    background:#fff;
+    color:var(--ink);
+    border:1px solid var(--ink);
+    padding:6px 12px;
+    border-radius:5px;
+    font-size:11px;
+    font-weight:500;
+    cursor:pointer;
+    font-family:inherit;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+  }
+  .lesson-push-btn:hover{background:var(--ink);color:#fff;}
+  .lesson-pushed-state{
+    color:var(--green);
+    font-weight:500;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+  }
+  .lessons-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+  }
+  .lessons-title{font-size:18px;font-weight:600;}
+  .add-lesson-btn{
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    padding:8px 14px;
+    border-radius:6px;
+    font-size:12px;
+    font-weight:500;
+    cursor:pointer;
+    font-family:inherit;
+  }
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 20px;}
+
+  @media (max-width:900px){
+    .project-meta-grid{grid-template-columns:repeat(3,1fr);}
+    .stage-tabs{grid-template-columns:repeat(4,1fr);}
+    main{padding:16px 20px;}
+    .site-nav{padding:14px 20px;}
+    .main-nav .crumb{display:none;}
+    .legend{font-size:10px;gap:12px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-nav">
+    <a href="dashboard.html" class="brand-link">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 20 80 L 50 20 L 80 80" stroke="#0a0a0a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="35" y1="55" x2="65" y2="55" stroke="#0a0a0a" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        Ackroyd Lowrie
+        <span>Project System</span>
+      </div>
+    </a>
+    <nav class="main-nav">
+      <a href="workflowmaxxer.html">Fee Proposal</a>
+      <a href="briefer.html?id=tanner-street">Briefer</a>
+      <a href="dashboard.html" class="active">Project Management</a>
+      <a href="lessons.html">Lessons Learned</a>
+      <span class="crumb">Tanner Street Mixed-Use</span>
+    </nav>
+    <div class="user-avatar">SP</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Project header -->
+  <div class="project-head">
+    <div class="project-title-row">
+      <div>
+        <h1 class="project-title">Tanner Street Mixed-Use</h1>
+        <div class="project-client">Bermondsey Estates Ltd</div>
+      </div>
+      <div><span class="pill pill-red">Flagged</span></div>
+    </div>
+    <div class="project-meta-grid">
+      <div class="meta-item"><div class="lbl">Ref</div><div class="val">AL-2418</div></div>
+      <div class="meta-item"><div class="lbl">Stage</div><div class="val">RIBA 3</div></div>
+      <div class="meta-item"><div class="lbl">Lead</div><div class="val">SP</div></div>
+      <div class="meta-item"><div class="lbl">Fee</div><div class="val">&pound;186,500</div></div>
+      <div class="meta-item"><div class="lbl">Billed</div><div class="val warn">72%</div></div>
+      <div class="meta-item"><div class="lbl">Days vs plan</div><div class="val warn">+8 days</div></div>
+    </div>
+  </div>
+
+  <!-- Alert -->
+  <div class="alert">
+    <div class="alert-icon">!</div>
+    <div class="alert-content">
+      <h3>Billing is ahead of tracker progress</h3>
+      <p>Stage 3 invoiced (72% of fee) but only 3 of 6 project management actions complete &middot; 2 at risk &middot; CMap resourcing schedule still missing.</p>
+    </div>
+  </div>
+
+  <!-- ============ TABS ============ -->
+  <div class="stage-tabs" role="tablist">
+    <button class="stage-tab overview-tab active" data-stage="overview" onclick="showStage('overview')">
+      <span class="stage-num">Overview</span>
+      <span class="stage-name">Brief / Team / Compliance</span>
+    </button>
+    <button class="stage-tab done" data-stage="0" onclick="showStage(0)">
+      <span class="stage-num">0/1</span>
+      <span class="stage-name">Setup</span>
+    </button>
+    <button class="stage-tab done" data-stage="1" onclick="showStage(1)">
+      <span class="stage-num">1</span>
+      <span class="stage-name">Feasibility / Pre-app</span>
+    </button>
+    <button class="stage-tab done" data-stage="2" onclick="showStage(2)">
+      <span class="stage-num">2</span>
+      <span class="stage-name">Planning</span>
+    </button>
+    <button class="stage-tab current" data-stage="3" onclick="showStage(3)">
+      <span class="stage-num">3</span>
+      <span class="stage-name">Stage 3 Report</span>
+    </button>
+    <button class="stage-tab" data-stage="4" onclick="showStage(4)">
+      <span class="stage-num">4</span>
+      <span class="stage-name">Technical Design</span>
+    </button>
+    <button class="stage-tab" data-stage="5" onclick="showStage(5)">
+      <span class="stage-num">5</span>
+      <span class="stage-name">Works on Site</span>
+    </button>
+    <button class="stage-tab" data-stage="6" onclick="showStage(6)">
+      <span class="stage-num">6</span>
+      <span class="stage-name">Handover</span>
+    </button>
+    <button class="stage-tab" data-stage="7" onclick="showStage(7)">
+      <span class="stage-num">7</span>
+      <span class="stage-name">In Use</span>
+    </button>
+    <button class="stage-tab" data-stage="lessons" onclick="showStage('lessons')" style="border-left:1px solid var(--line);margin-left:4px;padding-left:10px;">
+      <span class="stage-num">&#9788; Lessons</span>
+      <span class="stage-name">4 captured</span>
+    </button>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><span class="status-dot status-done"></span> Completed</div>
+    <div class="legend-item"><span class="status-dot status-progress"></span> In progress</div>
+    <div class="legend-item"><span class="status-dot status-awaiting"></span> Awaiting response</div>
+    <div class="legend-item"><span class="status-dot status-risk"></span> At risk / not progressed</div>
+    <div class="legend-item"><span class="status-dot status-empty"></span> Not started</div>
+  </div>
+
+  <!-- ============ OVERVIEW VIEW ============ -->
+  <div class="stage-view active" id="stage-overview">
+
+    <!-- Project Brief -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Project Brief</h3>
+        <span class="source">from WorkflowMAXXER</span>
+      </div>
+      <div class="brief-body">
+        Mixed-use redevelopment of a brownfield site at Tanner Street, Bermondsey. Eight residential apartments above 220m&sup2; of commercial space at ground floor, with shared courtyard and bicycle store. Conservation area &mdash; adjacent buildings are Grade II listed. New-build on cleared site, traditional procurement, RIBA Plan of Work.
+      </div>
+      <div class="brief-meta">
+        <div><div class="lbl">Target Construction Cost</div><div class="val">&pound;6,500,000</div></div>
+        <div><div class="lbl">Site Address</div><div class="val">42 Tanner Street, London SE1 3LD</div></div>
+        <div><div class="lbl">Planning Authority</div><div class="val">LB Southwark</div></div>
+        <div><div class="lbl">Conservation Area</div><div class="val">Bermondsey Street CA</div></div>
+        <div><div class="lbl">Listed Status</div><div class="val">Adjacent Grade II</div></div>
+        <div><div class="lbl">Procurement</div><div class="val">Traditional &middot; JCT</div></div>
+      </div>
+    </div>
+
+    <!-- Team & Consultants -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Team &amp; Consultants</h3>
+        <span class="meta">7 of 9 appointed</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:24%">Role</th><th style="width:24%">Practice</th><th>Contact</th><th>Fee</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Architect / Interiors</td><td>Ackroyd Lowrie</td><td>SP &middot; OL</td><td>&pound;186,500</td><td><span class="pill pill-green">Appointed</span></td></tr>
+          <tr><td>Structural Engineer</td><td>AS Construction</td><td>Amir</td><td>&pound;42,000</td><td><span class="pill pill-green">Appointed</span> <span class="source-badge gmail" title="From Gmail: appointment confirmation 28 Jan 2026">&#9993; Gmail</span></td></tr>
+          <tr><td>MEP Engineer</td><td>Hilson Moran</td><td>Paul Devereux</td><td>&pound;38,000</td><td><span class="pill pill-green">Appointed</span> <span class="source-badge gmail" title="From Gmail: appointment confirmation 12 Feb 2026">&#9993; Gmail</span></td></tr>
+          <tr><td>Planning Consultant</td><td>Hybrid Planning</td><td>Danielle St Pierre</td><td>&pound;8,500</td><td><span class="pill pill-green">Appointed</span></td></tr>
+          <tr><td>Heritage Consultant</td><td>Donald Insall Associates</td><td>Helen Ensor</td><td>&pound;6,200</td><td><span class="pill pill-green">Appointed</span></td></tr>
+          <tr><td>Building Control / Warranty</td><td>Shore</td><td>Michael Hill</td><td>&pound;3,400</td><td><span class="pill pill-green">Appointed</span></td></tr>
+          <tr><td>Quantity Surveyor</td><td>Core Five</td><td>James Booth</td><td>&pound;22,000</td><td><span class="pill pill-green">Appointed</span></td></tr>
+          <tr><td>CDM Principal Designer</td><td>Ackroyd Lowrie</td><td>OL</td><td>included</td><td><span class="pill pill-green">Appointed</span></td></tr>
+          <tr><td>Acoustician</td><td>TBA</td><td>—</td><td>—</td><td><span class="pill pill-amber">Quote requested</span> <span class="source-badge minutes" title="From minutes: 3 May site meeting - SP to chase quote">&#9998; Minutes</span></td></tr>
+          <tr><td>Daylight / RoL Consultant</td><td>TBA</td><td>—</td><td>—</td><td><span class="pill pill-red">Not actioned</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Surveys & Reports -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Surveys &amp; Reports</h3>
+        <span class="meta">5 of 8 commissioned</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:30%">Survey / Report</th><th>Company</th><th>Cost</th><th>Date Received</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Topographic / Measured Survey</td><td>Plowman Craven</td><td>&pound;3,800</td><td>4 Feb</td><td><span class="pill pill-green">Complete</span></td></tr>
+          <tr><td>Condition Survey (RICS 3)</td><td>Desbruslais Chartered Surveyors</td><td>&pound;1,200</td><td>11 Feb</td><td><span class="pill pill-green">Complete</span></td></tr>
+          <tr><td>Ecology Survey</td><td>Greengage</td><td>&pound;1,650</td><td>2 Mar</td><td><span class="pill pill-green">Complete</span></td></tr>
+          <tr><td>Emergent Bat Survey</td><td>Greengage</td><td>included</td><td>2 Mar</td><td><span class="pill pill-green">Complete</span></td></tr>
+          <tr><td>CCTV Drainage Survey</td><td>Express Solutions</td><td>&pound;400</td><td>8 Mar</td><td><span class="pill pill-green">Complete</span></td></tr>
+          <tr><td>Ground Investigation</td><td>Soils Ltd</td><td>&pound;6,400</td><td>—</td><td><span class="pill pill-amber">In progress</span></td></tr>
+          <tr><td>R&amp;D Asbestos Survey</td><td>TBA</td><td>&pound;850</td><td>—</td><td><span class="pill pill-red">Not actioned</span></td></tr>
+          <tr><td>Daylight / Sunlight Assessment</td><td>TBA</td><td>—</td><td>—</td><td><span class="pill pill-red">Not actioned</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Compliance Tracker -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Compliance Tracker</h3>
+        <span class="meta">Planning &middot; Building Control &middot; CDM</span>
+      </div>
+      <div class="compliance-legend">
+        <div class="compliance-legend-item"><span class="status-dot status-done"></span> Received signed certificate</div>
+        <div class="compliance-legend-item"><span class="status-dot status-progress"></span> Informal confirmation</div>
+        <div class="compliance-legend-item"><span class="status-dot status-awaiting"></span> Submitted, awaiting response</div>
+        <div class="compliance-legend-item"><span class="status-dot status-empty"></span> Not actioned</div>
+      </div>
+
+      <div class="compliance-sub">1. Planning</div>
+      <table>
+        <thead><tr><th style="width:40%">Action</th><th style="width:30%">Detail</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-dot status-done"></span>Establish route (planning / PD / Cert of Lawfulness / Listed)</td><td>Full planning + listed building consent</td><td>5 Feb</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>Pre-app submission</td><td>Southwark portal ref PA/26/0142/PRE</td><td>14 Feb</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>Pre-app feedback received</td><td>Positive &mdash; minor heritage tweaks</td><td>2 Mar</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>Validation checklist reviewed</td><td>Southwark validation feb-2025</td><td>11 Mar</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>Planning submission</td><td>App ref 26/AP/0421</td><td>18 Mar</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>Validated by LPA</td><td>—</td><td>26 Mar</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-progress"></span>Consent (decision pending)</td><td>Officer report draft &mdash; recommending approval</td><td>—</td><td><span class="pill pill-amber">Pending</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Conditions discharged</td><td>To address post-consent</td><td>—</td><td><span class="pill pill-grey">Not started</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="compliance-sub">2. Building Control &amp; Warranty</div>
+      <table>
+        <thead><tr><th style="width:40%">Action</th><th style="width:30%">Detail</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-dot status-progress"></span>Informal plans check</td><td>Shore reviewing draft set</td><td>—</td><td><span class="pill pill-amber">In progress</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>BC appointed &middot; warranty confirmed</td><td>Shore &middot; 10yr LABC</td><td>20 Feb</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Plans sign-off</td><td>—</td><td>—</td><td><span class="pill pill-grey">Not started</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Inspection sign-off</td><td>—</td><td>—</td><td><span class="pill pill-grey">Not started</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Final certificate</td><td>—</td><td>—</td><td><span class="pill pill-grey">Not started</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="compliance-sub">3. CDM</div>
+      <table>
+        <thead><tr><th style="width:40%">Action</th><th style="width:30%">Detail</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-dot status-done"></span>Client awareness / letter</td><td>Sent &amp; acknowledged</td><td>28 Jan</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>Surveys &amp; reports gathered</td><td>Topo, condition, drainage, ecology held on Egnyte</td><td>11 Mar</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-progress"></span>Workshop with client / consultants</td><td>Scheduled 22 May</td><td>—</td><td><span class="pill pill-amber">Scheduled</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Pre-construction pack (risk register, H&amp;S file requirements)</td><td>For issue at tender</td><td>—</td><td><span class="pill pill-grey">Stage 4</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>F10 (if notifiable)</td><td>Project is notifiable</td><td>—</td><td><span class="pill pill-grey">Stage 5</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Workshop with contractor</td><td>—</td><td>—</td><td><span class="pill pill-grey">Stage 5</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Pre-handover meeting</td><td>—</td><td>—</td><td><span class="pill pill-grey">Stage 6</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>H&amp;S File &amp; O&amp;M (with residual risk register)</td><td>—</td><td>—</td><td><span class="pill pill-grey">Stage 6</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Recent Activity / Memory -->
+    <div class="card">
+      <div class="card-head">
+        <h3>What the tracker has learned</h3>
+        <span class="source">auto-extracted</span>
+      </div>
+      <div class="activity-list">
+        <div class="activity-row">
+          <div class="activity-icon gmail">&#9993;</div>
+          <div class="activity-body">
+            <strong>Pre-app feedback received from LB Southwark</strong> &mdash; recommends minor heritage tweaks to north elevation. Logged against Planning Compliance &middot; row 3.
+            <div class="activity-time">From Gmail &middot; planning@southwark.gov.uk &middot; 2 Mar 2026</div>
+          </div>
+          <a href="#" class="activity-action">View &rarr;</a>
+        </div>
+        <div class="activity-row">
+          <div class="activity-icon minutes">&#9998;</div>
+          <div class="activity-body">
+            <strong>Client confirmed timber cladding palette</strong> &mdash; English oak with charred finish. Logged as CCF-08 in Client Decisions tracker.
+            <div class="activity-time">From minutes &middot; Client meeting 12 May 2026</div>
+          </div>
+          <a href="#" class="activity-action">View &rarr;</a>
+        </div>
+        <div class="activity-row">
+          <div class="activity-icon ai">&#9670;</div>
+          <div class="activity-body">
+            <strong>Risk flag</strong> &mdash; AI noticed two Stage 3 deliverables overdue while billing has progressed to 72%. Recommended pause on further Stage 3 invoicing until C2 &amp; D1 signed off.
+            <div class="activity-time">AI-extracted &middot; 14 May 2026</div>
+          </div>
+          <a href="#" class="activity-action">View &rarr;</a>
+        </div>
+        <div class="activity-row">
+          <div class="activity-icon gmail">&#9993;</div>
+          <div class="activity-body">
+            <strong>Ground investigation quote received</strong> &mdash; Soils Ltd, &pound;6,400. Booking proposed week of 25 May. Logged in Surveys table.
+            <div class="activity-time">From Gmail &middot; mark@soilsltd.co.uk &middot; 9 May 2026</div>
+          </div>
+          <a href="#" class="activity-action">View &rarr;</a>
+        </div>
+        <div class="activity-row">
+          <div class="activity-icon minutes">&#9998;</div>
+          <div class="activity-body">
+            <strong>RFI raised by Structural</strong> &mdash; Amir requests confirmation of basement extent before finalising retaining wall design. Added to RFI list as RFI-04.
+            <div class="activity-time">From minutes &middot; Design team meeting 7 May 2026</div>
+          </div>
+          <a href="#" class="activity-action">View &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ STAGE 0/1 VIEW ============ -->
+  <div class="stage-view" id="stage-0">
+    <div class="stage-view-head">
+      <h2><span class="stage-tag done">STAGE 0/1</span> Initial Job Setup</h2>
+      <div class="stage-progress-summary">
+        <span><span class="num">4/4</span> actions</span>
+        <span><span class="num">3/3</span> deliverables</span>
+        <span class="pill pill-green">Complete</span>
+      </div>
+    </div>
+
+    <div class="card primary-card">
+      <div class="card-head">
+        <h3><span class="primary-badge">PRIMARY</span> Project Management Actions</h3>
+        <span class="source">from Google Sheet</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:55%">Action</th><th>Date</th><th>Lead</th><th>Checked by</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">1.</span>Folder set up in server with AL standard structure</td><td>16 Jan</td><td>SP</td><td>JM</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">2.</span>Job set up in WorkflowMax with hours &amp; fee proposal</td><td>18 Jan</td><td>SP</td><td>Anita</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">3.</span>Site located, aerial/bird-eye photos saved</td><td>20 Jan</td><td>SP</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">4.</span>Detail of appointment, deliverables &amp; brief on file</td><td>23 Jan</td><td>SP</td><td>OL</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Deliverables</h3>
+        <span class="source">from WorkflowMAXXER</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:55%">Deliverable</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-dot status-done"></span>Project folder structure (Egnyte)</td><td>SP</td><td>16 Jan</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>WorkflowMax job setup &amp; fee proposal</td><td>SP</td><td>18 Jan</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>Site location pack (aerials, 3D bird-eye)</td><td>SP</td><td>20 Jan</td><td><span class="pill pill-green">Done</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ STAGE 1 VIEW ============ -->
+  <div class="stage-view" id="stage-1">
+    <div class="stage-view-head">
+      <h2><span class="stage-tag done">STAGE 1</span> Feasibility / Pre-application</h2>
+      <div class="stage-progress-summary">
+        <span><span class="num">10/10</span> actions</span>
+        <span><span class="num">5/5</span> deliverables</span>
+        <span class="pill pill-green">Complete</span>
+      </div>
+    </div>
+    <div class="stage-intro">Pre-app is a way of testing a design with a local authority. Quality and detail vary by LA.</div>
+
+    <div class="card primary-card">
+      <div class="card-head">
+        <h3><span class="primary-badge">PRIMARY</span> Project Management Actions</h3>
+        <span class="source">from Google Sheet</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:55%">Action</th><th>Date</th><th>Lead</th><th>Checked by</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">1.</span>Issues sheet checked v's WorkflowMax appointment</td><td>5 Feb</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">2.</span>Local Authority submission &amp; validation requirements checked</td><td>5 Feb</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">3.</span>Heritage / conservation / listed status reviewed</td><td>7 Feb</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">4.</span>North arrows, scale bars, drawing titles &amp; revisions correct</td><td>9 Feb</td><td>SP</td><td>JM</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">5.</span>Legal ownership confirmed &mdash; no covenants/easements</td><td>9 Feb</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">6.</span>Sense check: services, cables, TfL, Network Rail, substation</td><td>11 Feb</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">7.</span>Consulted authority on other issues (bats, ecology, transport)</td><td>12 Feb</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">8.</span>Daylight/Sunlight checks done</td><td>14 Feb</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">9.</span>Pack reviewed with planning advisor + 1 week QA done</td><td>18 Feb</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">10.</span>Client sign-off in writing prior to submission</td><td>20 Feb</td><td>SP</td><td>OL</td></tr>
+          <tr class="second-check-row"><td colspan="4">2nd Check &mdash; OL &middot; 20 Feb 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Deliverables</h3>
+        <span class="source">from WorkflowMAXXER</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:55%">Deliverable</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-dot status-done"></span>Pre-app drawing set (site plan, plans, sections)</td><td>SP</td><td>14 Feb</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>Planning feedback note from Hybrid</td><td>Hybrid</td><td>12 Feb</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>Design &amp; Access Statement (draft)</td><td>SP</td><td>18 Feb</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>Daylight/Sunlight assessment</td><td>BRE Consultant</td><td>14 Feb</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>Heritage statement</td><td>SP</td><td>16 Feb</td><td><span class="pill pill-green">Done</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ STAGE 2 VIEW ============ -->
+  <div class="stage-view" id="stage-2">
+    <div class="stage-view-head">
+      <h2><span class="stage-tag done">STAGE 2</span> Planning</h2>
+      <div class="stage-progress-summary">
+        <span><span class="num">13/13</span> actions</span>
+        <span><span class="num">3/3</span> deliverables</span>
+        <span class="pill pill-green">Complete</span>
+      </div>
+    </div>
+    <div class="stage-intro">Planning submission &mdash; allow 1 week for checking and finalising the pack.</div>
+
+    <div class="card primary-card">
+      <div class="card-head">
+        <h3><span class="primary-badge">PRIMARY</span> Project Management Actions</h3>
+        <span class="source">from Google Sheet</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:55%">Action</th><th>Date</th><th>Lead</th><th>Checked by</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">1.</span>Issues sheet v's WorkflowMax appointment</td><td>2 Mar</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">2.</span>LA submission &amp; validation requirements checked, reports commissioned</td><td>2 Mar</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">3.</span>Pre-app feedback directly addressed in submission</td><td>4 Mar</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">4.</span>Planning Form drafted on portal via planning@ackroydlowrie.com</td><td>5 Mar</td><td>SP</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">5.</span>North arrows, scale bars, drawing titles &amp; revisions to planning stage</td><td>6 Mar</td><td>SP</td><td>JM</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">6.</span>Roof plan, RWPs and gutters in place</td><td>6 Mar</td><td>SP</td><td>JM</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">7.</span>Heritage / listed building application reviewed</td><td>7 Mar</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">8.</span>Legal ownership reconfirmed</td><td>8 Mar</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">9.</span>Sense check &mdash; services, cables, statutory bodies</td><td>10 Mar</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">10.</span>Validation issues reviewed (bats, TPOs, seasonal surveys)</td><td>10 Mar</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">11.</span>Daylight/Sunlight checks final</td><td>11 Mar</td><td>SP</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">12.</span>Pack reviewed with planning advisor + 1 week QA</td><td>15 Mar</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">13.</span>Final drawing pack signed off by client in writing</td><td>18 Mar</td><td>SP</td><td>OL</td></tr>
+          <tr class="second-check-row"><td colspan="4">2nd Check &mdash; OL &middot; 18 Mar 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Deliverables</h3>
+        <span class="source">from WorkflowMAXXER</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:55%">Deliverable</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-dot status-done"></span>Planning drawing set (site plan 1:250, GAs 1:100/200)</td><td>SP</td><td>15 Mar</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>All reports &amp; surveys for validation</td><td>Various</td><td>15 Mar</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>Design &amp; Access Statement (with concepts &amp; 3D visuals)</td><td>SP</td><td>17 Mar</td><td><span class="pill pill-green">Done</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ STAGE 3 VIEW (CURRENT) ============ -->
+  <div class="stage-view" id="stage-3">
+    <div class="stage-view-head">
+      <h2><span class="stage-tag current">STAGE 3</span> Stage 3 Report</h2>
+      <div class="stage-actions">
+        <div class="stage-progress-summary" style="margin-right:14px;">
+          <span><span class="num" style="color:var(--red)">3/6</span> actions</span>
+          <span><span class="num" style="color:var(--amber)">2/4</span> deliverables</span>
+        </div>
+        <button class="gen-report-btn" onclick="openReport()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Generate Stage 3 Report
+        </button>
+      </div>
+    </div>
+    <div class="stage-intro">A strategic point prior to detailed technical design. Often missed &mdash; creates problems at Stages 4 and 5.</div>
+
+    <div class="card primary-card">
+      <div class="card-head">
+        <h3><span class="primary-badge">PRIMARY</span> Project Management Actions</h3>
+        <span class="source">from Google Sheet</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:55%">Action</th><th>Date</th><th>Lead</th><th>Checked by</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">1.</span>Original brief checked against current &amp; signed off</td><td>2 Apr</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">2.</span>KPI targets re-confirmed with client</td><td>5 Apr</td><td>SP</td><td>OL</td></tr>
+          <tr><td><span class="status-dot status-progress"></span><span class="item-num">3.</span>Stage 3 report produced (see example/templates)</td><td>—</td><td>SP</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-risk"></span><span class="item-num">4.</span>Other Stage 3 deliverables on WFM checked</td><td>—</td><td>SP</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-risk"></span><span class="item-num">5.</span>Client clear on cost, programme &amp; procurement route</td><td>—</td><td>SP</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-done"></span><span class="item-num">6.</span>Technical strategies re-reviewed, consultants in place</td><td>20 Apr</td><td>SP</td><td>JM</td></tr>
+          <tr class="second-check-row"><td colspan="4">2nd Check &mdash; pending</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Deliverables</h3>
+        <span class="source">from WorkflowMAXXER</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:55%">Deliverable</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-dot status-done"></span>Updated brief &amp; KPI document</td><td>SP</td><td>5 Apr</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-done"></span>Sections / GA plans marked up with key strategies</td><td>SP</td><td>18 Apr</td><td><span class="pill pill-green">Done</span></td></tr>
+          <tr><td><span class="status-dot status-progress"></span>Stage 3 Report (cost / programme / procurement)</td><td>SP</td><td>9 May</td><td><span class="pill pill-amber">Drafting</span></td></tr>
+          <tr><td><span class="status-dot status-risk"></span>Outline performance specification</td><td>SP</td><td>2 May</td><td><span class="pill pill-red">Overdue</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ STAGE 4 VIEW ============ -->
+  <div class="stage-view" id="stage-4">
+    <div class="stage-view-head">
+      <h2><span class="stage-tag">STAGE 4</span> Technical Design</h2>
+      <div class="stage-progress-summary">
+        <span><span class="num">0/16</span> actions</span>
+        <span><span class="num">0/8</span> deliverables</span>
+        <span class="pill pill-grey">Not started</span>
+      </div>
+    </div>
+
+    <!-- Kick-off banner -->
+    <div class="kickoff-banner">
+      <div class="kickoff-icon">&#9889;</div>
+      <div class="kickoff-body">
+        <h3>Ready to start Stage 4?</h3>
+        <p>The tracker will ask you a few stage-specific questions to build the Stage 4 brief &mdash; standards, tender responsibility, specialist appointments &mdash; and pre-populate the action list.</p>
+      </div>
+      <button class="kickoff-btn" onclick="openKickoff()">Start Stage 4 Kick-off &rarr;</button>
+    </div>
+
+    <div class="stage-intro">One of the most important stages. Allow 1&ndash;2 weeks for checking and finalising the tech design pack.</div>
+
+    <div class="card primary-card">
+      <div class="card-head">
+        <h3><span class="primary-badge">PRIMARY</span> Project Management Actions</h3>
+        <span class="source">from Google Sheet</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:55%">Action</th><th>Date</th><th>Lead</th><th>Checked by</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">1.</span>Issues sheet v's WorkflowMax appointment</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">2.</span>Overall design / spec v's earlier briefs (NHBC, BREEAM etc)</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">3.</span>Tech design v's planning &amp; discharge of conditions</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">4.</span>Drawings, issue sheets, specs &amp; schedules match</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">5.</span>North arrows, scale bars, drawing titles to tender stage</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">6.</span>Damp proofing checked by RIW/specialist in writing</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">7.</span>U-values comply with SAP/SBEM &amp; condensation check received</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">8.</span>Vapour control, DPM, DPC/cavity trays, weep vents specified</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">9.</span>Fire protection: steels, doors, cavity closers, dampers</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">10.</span>RWPs, gutters &amp; drainage design in place</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">11.</span>Masonry setout to brick dims &amp; movement joints</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">12.</span>Caveats on Contractor's design / specialist items</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">13.</span>Staircases, doors &amp; lifts checked for compliance widths</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">14.</span>Formal client sign-off in writing</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">15.</span>Tender pack responsibility, cost &amp; programme clarified</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="status-dot status-empty"></span><span class="item-num">16.</span>Full pack QA'd by senior member or Director (1 week)</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Deliverables</h3>
+        <span class="source">from WorkflowMAXXER</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:55%">Deliverable</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status-dot status-empty"></span>Full technical design drawing set (GAs, sections, elevations, details)</td><td>SP</td><td>TBC</td><td><span class="pill pill-grey">Not started</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Detailed NBS specification</td><td>SP</td><td>TBC</td><td><span class="pill pill-grey">Not started</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Window &amp; door schedule</td><td>SP</td><td>TBC</td><td><span class="pill pill-grey">Not started</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Issue sheet (technical)</td><td>SP</td><td>TBC</td><td><span class="pill pill-grey">Not started</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Building Control plans sign-off</td><td>SP</td><td>TBC</td><td><span class="pill pill-grey">Not started</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Party Wall Awards executed</td><td>PW Surveyor</td><td>TBC</td><td><span class="pill pill-grey">Not started</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Pre-construction CDM H&amp;S pack</td><td>Principal Designer</td><td>TBC</td><td><span class="pill pill-grey">Not started</span></td></tr>
+          <tr><td><span class="status-dot status-empty"></span>Contract documents (JCT + NBS prelims)</td><td>SP</td><td>TBC</td><td><span class="pill pill-grey">Not started</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ STAGE 5 VIEW ============ -->
+  <div class="stage-view" id="stage-5">
+    <div class="stage-view-head">
+      <h2><span class="stage-tag">STAGE 5</span> Works on Site</h2>
+      <div class="stage-progress-summary">
+        <span><span class="num">0/13</span> actions</span>
+        <span><span class="num">0/5</span> deliverables</span>
+        <span class="pill pill-grey">Not started</span>
+      </div>
+    </div>
+    <div class="empty-state">
+      <div class="icon">&#9633;</div>
+      Stage will populate when project enters pre-commencement.<br>
+      Pre-commencement (13 actions) + Fabrication Drawings checks per package.
+    </div>
+  </div>
+
+  <!-- ============ STAGE 6 VIEW ============ -->
+  <div class="stage-view" id="stage-6">
+    <div class="stage-view-head">
+      <h2><span class="stage-tag">STAGE 6</span> Pre-handover</h2>
+      <div class="stage-progress-summary">
+        <span><span class="num">0/12</span> actions</span>
+        <span><span class="num">0/4</span> deliverables</span>
+        <span class="pill pill-grey">Not started</span>
+      </div>
+    </div>
+    <div class="empty-state">
+      <div class="icon">&#9633;</div>
+      Pre-handover meeting (1 month prior) &middot; Pre-PC meeting (1-2 weeks) &middot; PC criteria &middot; H&amp;S File, O&amp;M, Final BC cert, Warranties.
+    </div>
+  </div>
+
+  <!-- ============ STAGE 7 VIEW ============ -->
+  <div class="stage-view" id="stage-7">
+    <div class="stage-view-head">
+      <h2><span class="stage-tag">STAGE 7</span> Defects &amp; In Use</h2>
+      <div class="stage-progress-summary">
+        <span class="pill pill-grey">Not started</span>
+      </div>
+    </div>
+    <div class="empty-state">
+      <div class="icon">&#9633;</div>
+      Final certificate of making good &mdash; usually 12 months after PC.
+    </div>
+  </div>
+
+  <!-- ============ LESSONS LEARNED VIEW ============ -->
+  <div class="stage-view" id="stage-lessons">
+
+    <div class="lesson-intro-banner">
+      <div class="lesson-intro-icon">&#9788;</div>
+      <div class="lesson-intro-body">
+        <h3>Lessons captured here feed back into WorkflowMAXXER</h3>
+        <p>When you push a lesson up, it informs future fee proposals, programme buffers, scope templates, and project setup checklists across the whole office. The studio gets smarter project-by-project.</p>
+      </div>
+    </div>
+
+    <div class="lessons-toolbar">
+      <div class="lessons-title">4 lessons captured on this project</div>
+      <button class="add-lesson-btn">+ Add new lesson</button>
+    </div>
+
+    <!-- Lesson 1 -->
+    <div class="lesson-card pushed">
+      <div class="lesson-head">
+        <div class="lesson-title">Bat survey must be commissioned in May&ndash;September window</div>
+      </div>
+      <div class="lesson-meta">
+        <span class="lesson-tag stage">Stage 1</span>
+        <span class="lesson-tag cat-programme">Programme</span>
+        <span class="lesson-tag cat-process">Process</span>
+      </div>
+      <div class="lesson-body">
+        We commissioned emergent bat survey late February at Bermondsey Estates' request. Greengage flagged that survey window is May&ndash;September only. Lost 11 weeks waiting for spring &mdash; pushed pre-app submission back from March to mid-May. For any project on or near older fabric, ecology/bat survey commissioning must happen in spring or be flagged as a programme risk from day one.
+      </div>
+      <div class="lesson-foot">
+        <span class="lesson-attribution">Raised by SP &middot; 14 Mar 2026 &middot; from Greengage email</span>
+        <span class="lesson-pushed-state">&#10003; Pushed to WorkflowMAXXER &middot; Office-wide</span>
+      </div>
+    </div>
+
+    <!-- Lesson 2 -->
+    <div class="lesson-card pushed">
+      <div class="lesson-head">
+        <div class="lesson-title">Southwark pre-app turnaround is 18 working days, not 15</div>
+      </div>
+      <div class="lesson-meta">
+        <span class="lesson-tag stage">Stage 1</span>
+        <span class="lesson-tag cat-planning">Planning</span>
+        <span class="lesson-tag cat-programme">Programme</span>
+      </div>
+      <div class="lesson-body">
+        Southwark's published 15 working day target was missed on this project &mdash; feedback came back at 18 working days. Across recent AL projects in Southwark the average is 17.5 working days. WorkflowMAXXER fee programmes for Southwark projects should default to 4 weeks for pre-app, not 3.
+      </div>
+      <div class="lesson-foot">
+        <span class="lesson-attribution">Raised by SP &middot; 5 Mar 2026</span>
+        <span class="lesson-pushed-state">&#10003; Pushed to WorkflowMAXXER &middot; Office-wide</span>
+      </div>
+    </div>
+
+    <!-- Lesson 3 -->
+    <div class="lesson-card">
+      <div class="lesson-head">
+        <div class="lesson-title">Adjacent Grade II listed adds 25-35% to heritage consultant fee</div>
+      </div>
+      <div class="lesson-meta">
+        <span class="lesson-tag stage">Stage 1/2</span>
+        <span class="lesson-tag cat-fees">Fees</span>
+      </div>
+      <div class="lesson-body">
+        Donald Insall fee came in at &pound;6,200 against our typical &pound;4,500 budget for conservation area projects. Adjacent listed status (not the project building itself) still triggered a full heritage impact assessment. WfM fee templates for conservation area projects with adjacent listed buildings should include a heritage consultant uplift band of +25 to +35%.
+      </div>
+      <div class="lesson-foot">
+        <span class="lesson-attribution">Raised by SP &middot; 18 Feb 2026</span>
+        <button class="lesson-push-btn" onclick="pushLesson(this)">&#8593; Push to WorkflowMAXXER</button>
+      </div>
+    </div>
+
+    <!-- Lesson 4 -->
+    <div class="lesson-card">
+      <div class="lesson-head">
+        <div class="lesson-title">Stage 3 milestone billing &mdash; tie invoices to deliverables, not dates</div>
+      </div>
+      <div class="lesson-meta">
+        <span class="lesson-tag stage">Stage 3</span>
+        <span class="lesson-tag cat-fees">Fees</span>
+        <span class="lesson-tag cat-process">Process</span>
+      </div>
+      <div class="lesson-body">
+        Tanner Street hit the date-based Stage 3 invoice milestone before the Stage 3 deliverables were complete. This created a 27pt gap between fee billed (72%) and tracker progress (45%) &mdash; a director flag and an awkward client conversation. Future fee proposals from WfM should tie Stage 3 milestone billing to specific deliverable sign-offs (Stage 3 report + outline spec + cost plan endorsement) rather than calendar dates.
+      </div>
+      <div class="lesson-foot">
+        <span class="lesson-attribution">Raised by OL &middot; 14 May 2026 &middot; from AI risk flag</span>
+        <button class="lesson-push-btn" onclick="pushLesson(this)">&#8593; Push to WorkflowMAXXER</button>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    Project management actions sourced from AL master tracker (Google Sheet) &middot; Deliverables from WorkflowMAXXER &middot; Programme &amp; billing from CMap &middot; Auto-populated from Gmail &amp; minutes
+  </footer>
+</main>
+
+<!-- ============ STAGE KICK-OFF MODAL ============ -->
+<div class="modal-overlay" id="kickoff-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2>Stage 4 Kick-off</h2>
+        <p>A few questions to build the Stage 4 brief and seed the action list.</p>
+      </div>
+      <button class="modal-close" onclick="closeKickoff()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="agent-intro">
+        <strong>From the tracker:</strong> I've reviewed the Stage 3 report and pre-app feedback. To start Stage 4 I need to confirm a few things specific to technical design.
+      </div>
+
+      <div class="form-q">
+        <label>Which standards apply to this project?</label>
+        <span class="hint">Select all that apply &mdash; informs U-value checks, condensation reviews, etc.</span>
+        <div class="chips">
+          <button class="chip selected">Building Regs (England)</button>
+          <button class="chip">NHBC</button>
+          <button class="chip">BREEAM</button>
+          <button class="chip">Passivhaus</button>
+          <button class="chip">Home Quality Mark</button>
+        </div>
+      </div>
+
+      <div class="form-q">
+        <label>Who is responsible for compiling the tender pack?</label>
+        <select>
+          <option>Architect (us)</option>
+          <option selected>Quantity Surveyor (Core Five)</option>
+          <option>Project Manager</option>
+        </select>
+      </div>
+
+      <div class="form-q">
+        <label>Damp-proofing specialist confirmed?</label>
+        <div class="chips">
+          <button class="chip">Yes &mdash; RIW</button>
+          <button class="chip">Yes &mdash; Delta</button>
+          <button class="chip selected">Not yet appointed</button>
+        </div>
+      </div>
+
+      <div class="form-q">
+        <label>Daylight / Sunlight consultant for technical design?</label>
+        <input type="text" placeholder="Practice name" value="To appoint &mdash; flagged in actions">
+      </div>
+
+      <div class="form-q">
+        <label>Any pre-commencement planning conditions to discharge?</label>
+        <textarea rows="2" placeholder="Conditions 3, 7, 12 &hellip;">Pending consent. Officer report indicates likely conditions on materials, landscaping, construction management plan.</textarea>
+      </div>
+
+      <div class="form-q">
+        <label>Anything else the tracker should know about this stage?</label>
+        <textarea rows="2" placeholder="Risks, deadlines, client preferences&hellip;"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeKickoff()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveKickoff()">Save brief &amp; populate Stage 4 &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GENERATE REPORT MODAL ============ -->
+<div class="modal-overlay" id="report-modal">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-head">
+      <div>
+        <h2>Generate Stage 3 Report</h2>
+        <p>Compiled from accumulated tracker data, drawings, and minutes.</p>
+      </div>
+      <button class="modal-close" onclick="closeReport()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="report-sources">
+        <strong>&#10003; Pulled from:</strong> Project brief &middot; Stage 3 action list &middot; CMap cost &amp; programme &middot; 14 client minutes &middot; 32 Gmail threads &middot; Updated GA drawings (P3 rev)
+      </div>
+      <div class="report-preview" style="margin-top:14px;">
+        <h4>Tanner Street Mixed-Use &mdash; Stage 3 Report</h4>
+        <em style="color:var(--muted);">DRAFT &middot; auto-generated 16 May 2026 &middot; for SP review</em>
+
+        <h4>1. Executive Summary</h4>
+        <ul>
+          <li>Stage 3 spatial coordination complete on key strategies; outline specification at 60% draft.</li>
+          <li>Planning consent pending &mdash; officer report recommends approval.</li>
+          <li>Programme slipped 8 days against plan; fee billed at 72%, tracker at 45%.</li>
+        </ul>
+
+        <h4>2. Brief Reconfirmation</h4>
+        <ul>
+          <li>Eight residential units + 220m&sup2; commercial &mdash; unchanged from feasibility brief.</li>
+          <li>Conservation area design strategy: cladding palette confirmed via client minutes 12 May (English oak, charred).</li>
+        </ul>
+
+        <h4>3. Cost, Programme &amp; Procurement</h4>
+        <ul>
+          <li>Construction cost target &pound;6.5m. Core Five Stage 3 cost plan tracking &pound;6.42m (within tolerance).</li>
+          <li>Traditional procurement, JCT Standard Building Contract.</li>
+          <li>Tender programmed Q3 2026; on site Q1 2027.</li>
+        </ul>
+
+        <h4>4. Technical Strategies</h4>
+        <ul>
+          <li>Structure: RC frame with retaining walls. AS Construction lead.</li>
+          <li>Envelope: SBR cavity wall with timber rainscreen. Architect lead.</li>
+          <li>MEP: ASHPs + MVHR; Hilson Moran Stage 3 coord pack issued.</li>
+          <li>Daylight/sunlight assessor &mdash; <strong style="color:var(--red);">outstanding action</strong>.</li>
+        </ul>
+
+        <h4>5. Key Risks &amp; Mitigations</h4>
+        <ul>
+          <li>Planning consent timing &mdash; Stage 4 cannot fully commence until decision received.</li>
+          <li>Asbestos survey not yet commissioned &mdash; required pre-tender.</li>
+          <li>Billing has run ahead of tracker by 27pt &mdash; client conversation recommended.</li>
+        </ul>
+
+        <h4>6. Outstanding Items for Stage 3 Close</h4>
+        <ul>
+          <li>Action 3 &mdash; Stage 3 report (this document) to be issued.</li>
+          <li>Action 4 &mdash; Other Stage 3 WFM deliverables checked.</li>
+          <li>Action 5 &mdash; Client briefing on cost / programme / procurement.</li>
+          <li>Deliverable D4 &mdash; Outline performance specification (overdue 2 May).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeReport()">Close</button>
+      <button class="btn" onclick="alert('Would export to Word')">Export to Word</button>
+      <button class="btn btn-primary" onclick="alert('Would issue to client via Gmail')">Issue to client &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast">
+  <span class="toast-icon">&#10003;</span>
+  <span id="toast-msg">Stage brief saved.</span>
+</div>
+
+<script>
+  function showStage(n){
+    document.querySelectorAll('.stage-view').forEach(el => el.classList.remove('active'));
+    document.getElementById('stage-' + n).classList.add('active');
+    document.querySelectorAll('.stage-tab').forEach(el => el.classList.remove('active'));
+    document.querySelector('.stage-tab[data-stage="' + n + '"]').classList.add('active');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  function openKickoff(){ document.getElementById('kickoff-modal').classList.add('active'); }
+  function closeKickoff(){ document.getElementById('kickoff-modal').classList.remove('active'); }
+  function saveKickoff(){
+    closeKickoff();
+    showToast('Stage 4 brief saved. 16 actions and 8 deliverables populated.');
+  }
+  function openReport(){ document.getElementById('report-modal').classList.add('active'); }
+  function closeReport(){ document.getElementById('report-modal').classList.remove('active'); }
+
+  function pushLesson(btn){
+    var card = btn.closest('.lesson-card');
+    card.classList.add('pushed');
+    btn.outerHTML = '<span class="lesson-pushed-state">&#10003; Pushed to WorkflowMAXXER &middot; Office-wide</span>';
+    showToast('Lesson pushed to WorkflowMAXXER. Will inform future fee proposals.');
+  }
+
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('active');
+    setTimeout(function(){ t.classList.remove('active'); }, 4000);
+  }
+
+  // Chip toggle (visual only)
+  document.addEventListener('click', function(e){
+    if(e.target.classList.contains('chip')){
+      e.target.classList.toggle('selected');
+    }
+  });
+
+  // Close modal on backdrop click
+  document.querySelectorAll('.modal-overlay').forEach(function(o){
+    o.addEventListener('click', function(e){
+      if(e.target === o) o.classList.remove('active');
+    });
+  });
+</script>
+
+<style>
+  .agents-sidebar{position:fixed;right:0;top:62px;bottom:0;width:320px;background:#fff;border-left:1px solid var(--line);z-index:40;transform:translateX(0);transition:transform 0.25s;overflow-y:auto;box-shadow:-2px 0 12px rgba(0,0,0,0.04);}
+  .agents-sidebar.collapsed{transform:translateX(290px);}
+  .agents-sidebar-toggle{position:absolute;left:-30px;top:14px;width:30px;height:34px;background:var(--ink);color:#fff;border-radius:6px 0 0 6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;border:none;font-family:inherit;}
+  .agents-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);color:#fff;}
+  .agents-head h3{font-size:13px;font-weight:600;letter-spacing:-0.01em;}
+  .agents-head .agents-count{font-size:11px;color:#a0a0a0;}
+  .agents-section-head{padding:12px 18px 6px;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+  .agent-row{padding:11px 18px;border-bottom:1px solid #f3f3f3;display:flex;align-items:flex-start;gap:10px;font-size:12px;}
+  .agent-row:last-child{border-bottom:none;}
+  .agent-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}
+  .agent-icon.email{background:#fce8e6;color:#a23529;}
+  .agent-icon.calendar{background:var(--blue-bg);color:var(--blue);}
+  .agent-icon.minutes{background:var(--green-bg);color:var(--green);}
+  .agent-icon.status{background:var(--amber-bg);color:var(--amber);}
+  .agent-icon.lessons{background:var(--purple-bg, #f1ecf7);color:#6f3da6;}
+  .agent-body{flex:1;line-height:1.45;}
+  .agent-body strong{font-size:12px;font-weight:600;color:var(--ink);display:block;}
+  .agent-body .agent-meta{color:var(--muted);font-size:11px;margin-top:1px;}
+  .agent-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:10px;animation:agpulse 2s infinite;}
+  @keyframes agpulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+  .scan-btn{background:var(--ink);color:#fff;border:none;padding:4px 10px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;text-transform:uppercase;letter-spacing:0.04em;}
+  .activity-row{padding:10px 18px;border-bottom:1px solid #f3f3f3;display:flex;gap:10px;font-size:12px;line-height:1.45;}
+  .activity-row:last-child{border-bottom:none;}
+  .activity-icon-mini{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;margin-top:1px;}
+  .activity-body-mini{flex:1;}
+  .activity-body-mini .activity-title{font-weight:500;color:var(--ink);}
+  .activity-body-mini .activity-context{color:var(--muted);font-size:11px;margin-top:1px;}
+  @media (max-width:1100px){.agents-sidebar{display:none;}}
+</style>
+<script>
+function buildAgentsSidebar(projectContext){
+  const sidebar = document.createElement('div');
+  sidebar.className = 'agents-sidebar';
+  sidebar.id = 'agents-sidebar';
+  const ctx = projectContext || 'all projects';
+  sidebar.innerHTML = `<button class="agents-sidebar-toggle" onclick="toggleAgentsSidebar()">&#9776;</button>
+    <div class="agents-head"><h3>&#9889; AI Agents</h3><span class="agents-count">5 running</span></div>
+    <div class="agents-section-head"><span>Active Agents</span><button class="scan-btn" onclick="runAgentScan(event)">Scan now</button></div>
+    <div>
+      <div class="agent-row"><div class="agent-icon email">&#9993;</div><div class="agent-body"><strong>Email Scanner</strong><div class="agent-meta">Watching Gmail &middot; 3 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon calendar">&#128197;</div><div class="agent-body"><strong>Calendar Watcher</strong><div class="agent-meta">Project meetings &middot; 2 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon minutes">&#9998;</div><div class="agent-body"><strong>Minutes Reader</strong><div class="agent-meta">Otter / Fireflies &middot; 1 today</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon status">&#128200;</div><div class="agent-body"><strong>Status Updater</strong><div class="agent-meta">CMap billing / hours &middot; live</div></div><div class="agent-dot"></div></div>
+      <div class="agent-row"><div class="agent-icon lessons">&#9670;</div><div class="agent-body"><strong>Lesson Spotter</strong><div class="agent-meta">AI flagging insights &middot; 1 pending</div></div><div class="agent-dot"></div></div>
+    </div>
+    <div class="agents-section-head" style="border-top:1px solid var(--line);margin-top:6px;">Recent Activity &middot; ${ctx}</div>
+    <div id="activity-list">
+      <div class="activity-row"><div class="activity-icon-mini" style="background:#fce8e6;color:#a23529;">&#9993;</div><div class="activity-body-mini"><div class="activity-title">Pre-app feedback from LB Southwark</div><div class="activity-context">Tanner Street &middot; 2 min ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--green-bg);color:var(--green);">&#9998;</div><div class="activity-body-mini"><div class="activity-title">Client confirmed timber cladding</div><div class="activity-context">Tanner Street &middot; 14h ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--purple-bg, #f1ecf7);color:#6f3da6;">&#9670;</div><div class="activity-body-mini"><div class="activity-title">Risk flag &mdash; billing ahead</div><div class="activity-context">Tanner Street &middot; 2d ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:var(--blue-bg);color:var(--blue);">&#128197;</div><div class="activity-body-mini"><div class="activity-title">Site meeting Thursday 10am</div><div class="activity-context">Hackney Wick &middot; 1d ago</div></div></div>
+      <div class="activity-row"><div class="activity-icon-mini" style="background:#fce8e6;color:#a23529;">&#9993;</div><div class="activity-body-mini"><div class="activity-title">BC plans approval received</div><div class="activity-context">Hackney Wick &middot; 2d ago</div></div></div>
+    </div>`;
+  document.body.appendChild(sidebar);
+  if(window.innerWidth < 1300) sidebar.classList.add('collapsed');
+}
+function toggleAgentsSidebar(){document.getElementById('agents-sidebar').classList.toggle('collapsed');}
+function runAgentScan(e){const btn=e.target;btn.textContent='Scanning…';btn.disabled=true;setTimeout(()=>{const list=document.getElementById('activity-list');const r=document.createElement('div');r.className='activity-row';r.style.background='var(--green-bg)';r.innerHTML='<div class="activity-icon-mini" style="background:#fff;color:var(--green);">&#10003;</div><div class="activity-body-mini"><div class="activity-title">Scan complete &mdash; no new items</div><div class="activity-context">All projects &middot; just now</div></div>';list.insertBefore(r,list.firstChild);btn.textContent='Scan now';btn.disabled=false;setTimeout(()=>r.style.background='',2000);},1200);}
+buildAgentsSidebar();
+</script>
+
+</body>
+</html>

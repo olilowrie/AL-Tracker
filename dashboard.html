@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AL Project Dashboard</title>
+<style>
+  :root{
+    --black:#0a0a0a;
+    --ink:#1a1a1a;
+    --muted:#6b6b6b;
+    --line:#e5e5e5;
+    --bg:#fafafa;
+    --card:#ffffff;
+    --green:#1a7a3e;
+    --green-bg:#e8f5ec;
+    --amber:#b8730d;
+    --amber-bg:#fdf2e0;
+    --red:#b02a37;
+    --red-bg:#fbeaec;
+    --accent:#0a0a0a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .site-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;}
+  .site-nav{max-width:1400px;margin:0 auto;padding:14px 40px;display:flex;align-items:center;gap:32px;}
+  .brand-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);}
+  .brand-link svg{width:32px;height:32px;}
+  .brand-text{font-weight:600;font-size:14px;letter-spacing:0.02em;line-height:1.15;}
+  .brand-text span{display:block;color:var(--muted);font-weight:400;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;margin-top:1px;}
+  .main-nav{flex:1;display:flex;gap:4px;margin-left:16px;}
+  .main-nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:6px;transition:all 0.15s;}
+  .main-nav a:hover{color:var(--ink);background:#f5f5f5;}
+  .main-nav a.active{color:var(--ink);background:#f0f0f0;}
+  .user-avatar{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;}
+  main{
+    max-width:1400px;
+    margin:0 auto;
+    padding:40px;
+  }
+  .page-title{
+    font-size:32px;
+    font-weight:600;
+    letter-spacing:-0.02em;
+    margin-bottom:6px;
+  }
+  .page-sub{
+    color:var(--muted);
+    font-size:15px;
+    margin-bottom:32px;
+  }
+  /* KPI cards */
+  .kpis{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:16px;
+    margin-bottom:40px;
+  }
+  .kpi{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:20px;
+  }
+  .kpi-label{
+    color:var(--muted);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin-bottom:8px;
+  }
+  .kpi-value{
+    font-size:32px;
+    font-weight:600;
+    letter-spacing:-0.02em;
+  }
+  .kpi-value .small{font-size:14px;color:var(--muted);font-weight:400;}
+  .kpi-flag{color:var(--red);}
+  .kpi-warn{color:var(--amber);}
+  .kpi-good{color:var(--green);}
+
+  /* Section header */
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin:32px 0 16px;
+  }
+  .section-head h2{
+    font-size:20px;
+    font-weight:600;
+  }
+  .filters{
+    display:flex;
+    gap:8px;
+  }
+  .filter-btn{
+    background:#fff;
+    border:1px solid var(--line);
+    padding:6px 12px;
+    border-radius:6px;
+    font-size:13px;
+    color:var(--ink);
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .filter-btn.active{
+    background:var(--ink);
+    color:#fff;
+    border-color:var(--ink);
+  }
+
+  /* Project table */
+  .projects-table{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+  }
+  thead{
+    background:#f7f7f7;
+  }
+  th{
+    text-align:left;
+    padding:14px 16px;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--muted);
+    font-weight:600;
+    border-bottom:1px solid var(--line);
+  }
+  td{
+    padding:18px 16px;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+    vertical-align:middle;
+  }
+  tbody tr{
+    transition:background 0.1s;
+  }
+  tbody tr:hover{
+    background:#fafafa;
+    cursor:pointer;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  .project-name{
+    font-weight:600;
+    color:var(--ink);
+  }
+  .project-ref{
+    color:var(--muted);
+    font-size:12px;
+    margin-top:2px;
+  }
+  .status-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:500;
+  }
+  .status-pill::before{
+    content:"";
+    display:inline-block;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+  }
+  .pill-green{background:var(--green-bg);color:var(--green);}
+  .pill-green::before{background:var(--green);}
+  .pill-amber{background:var(--amber-bg);color:var(--amber);}
+  .pill-amber::before{background:var(--amber);}
+  .pill-red{background:var(--red-bg);color:var(--red);}
+  .pill-red::before{background:var(--red);}
+  .pill-grey{background:#f0f0f0;color:var(--muted);}
+  .pill-grey::before{background:var(--muted);}
+
+  .progress-cell{min-width:140px;}
+  .progress-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    margin-bottom:4px;
+  }
+  .progress-row .lbl{color:var(--muted);}
+  .progress-bar{
+    height:6px;
+    background:#f0f0f0;
+    border-radius:3px;
+    overflow:hidden;
+    margin-bottom:6px;
+  }
+  .progress-fill{
+    height:100%;
+    border-radius:3px;
+  }
+  .fill-tracker{background:var(--ink);}
+  .fill-billing{background:var(--amber);}
+
+  .flag-cell{font-size:13px;}
+  .flag-warn{color:var(--amber);font-weight:500;}
+  .flag-bad{color:var(--red);font-weight:500;}
+  .flag-ok{color:var(--green);}
+
+  a{text-decoration:none;color:inherit;}
+
+  /* Stage tag */
+  .stage-tag{
+    display:inline-block;
+    background:#f3f3f3;
+    border:1px solid var(--line);
+    padding:3px 10px;
+    border-radius:4px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink);
+  }
+
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    padding:40px 20px;
+  }
+
+  /* ============ AGENTS SIDEBAR ============ */
+  .agents-sidebar{
+    position:fixed;
+    right:0;
+    top:62px;
+    bottom:0;
+    width:320px;
+    background:#fff;
+    border-left:1px solid var(--line);
+    z-index:40;
+    transform:translateX(0);
+    transition:transform 0.25s;
+    overflow-y:auto;
+    box-shadow:-2px 0 12px rgba(0,0,0,0.04);
+  }
+  .agents-sidebar.collapsed{transform:translateX(290px);}
+  .agents-sidebar-toggle{
+    position:absolute;
+    left:-30px;
+    top:14px;
+    width:30px;
+    height:34px;
+    background:var(--ink);
+    color:#fff;
+    border-radius:6px 0 0 6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-size:14px;
+    border:none;
+    font-family:inherit;
+  }
+  .agents-head{
+    padding:14px 18px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+    color:#fff;
+  }
+  .agents-head h3{font-size:13px;font-weight:600;letter-spacing:-0.01em;}
+  .agents-head .agents-count{font-size:11px;color:#a0a0a0;}
+  .agents-section-head{
+    padding:12px 18px 6px;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--muted);
+    font-weight:700;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .agent-row{
+    padding:11px 18px;
+    border-bottom:1px solid #f3f3f3;
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    font-size:12px;
+  }
+  .agent-row:last-child{border-bottom:none;}
+  .agent-icon{
+    width:28px;
+    height:28px;
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    font-size:14px;
+  }
+  .agent-icon.email{background:#fce8e6;color:#a23529;}
+  .agent-icon.calendar{background:var(--blue-bg);color:var(--blue);}
+  .agent-icon.minutes{background:var(--green-bg);color:var(--green);}
+  .agent-icon.status{background:var(--amber-bg);color:var(--amber);}
+  .agent-icon.lessons{background:var(--purple-bg, #f1ecf7);color:#6f3da6;}
+  .agent-body{flex:1;line-height:1.45;}
+  .agent-body strong{font-size:12px;font-weight:600;color:var(--ink);display:block;}
+  .agent-body .agent-meta{color:var(--muted);font-size:11px;margin-top:1px;}
+  .agent-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--green);
+    flex-shrink:0;
+    margin-top:10px;
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+  .agent-dot.paused{background:#d5d5d5;animation:none;}
+  .scan-btn{
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    padding:4px 10px;
+    border-radius:5px;
+    font-size:10px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:inherit;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+  }
+  .activity-row{
+    padding:10px 18px;
+    border-bottom:1px solid #f3f3f3;
+    display:flex;
+    gap:10px;
+    font-size:12px;
+    line-height:1.45;
+  }
+  .activity-row:last-child{border-bottom:none;}
+  .activity-icon-mini{
+    width:22px;
+    height:22px;
+    border-radius:5px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    font-size:11px;
+    margin-top:1px;
+  }
+  .activity-body-mini{flex:1;}
+  .activity-body-mini .activity-title{font-weight:500;color:var(--ink);}
+  .activity-body-mini .activity-context{color:var(--muted);font-size:11px;margin-top:1px;}
+
+  @media (max-width:1100px){
+    .agents-sidebar{display:none;}
+  }
+
+  @media (max-width:900px){
+    .kpis{grid-template-columns:repeat(2,1fr);}
+    main{padding:24px;}
+    header{padding:16px 24px;}
+    table, thead, tbody, th, td, tr{display:block;}
+    thead{display:none;}
+    tr{border-bottom:1px solid var(--line);padding:12px;}
+    td{border-bottom:none;padding:6px 0;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-nav">
+    <a href="dashboard.html" class="brand-link">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 20 80 L 50 20 L 80 80" stroke="#0a0a0a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="35" y1="55" x2="65" y2="55" stroke="#0a0a0a" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        Ackroyd Lowrie
+        <span>Project System</span>
+      </div>
+    </a>
+    <nav class="main-nav">
+      <a href="workflowmaxxer.html">Fee Proposal</a>
+      <a href="briefer.html">Briefer</a>
+      <a href="dashboard.html" class="active">Project Management</a>
+      <a href="lessons.html">Lessons Learned</a>
+    </nav>
+    <div class="user-avatar">OL</div>
+  </div>
+</header>
+
+<main>
+  <!-- Launch banner -->
+  <a href="launch-guide.html" style="display:flex;background:linear-gradient(135deg,#1a1a1a 0%,#2a2a2a 100%);color:#fff;border-radius:8px;padding:14px 20px;margin-bottom:24px;text-decoration:none;align-items:center;justify-content:space-between;gap:16px;">
+    <div>
+      <div style="font-weight:600;font-size:14px;margin-bottom:2px;">Launch on GitHub Pages — 5 minute deploy</div>
+      <div style="color:#c5c5c5;font-size:12px;">Free, custom domain works, no monthly fee &middot; step-by-step instructions &middot; integration roadmap for the agents</div>
+    </div>
+    <div style="background:#fff;color:#1a1a1a;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap;">View Launch Guide &rarr;</div>
+  </a>
+
+  <h1 class="page-title">Studio Overview</h1>
+  <p class="page-sub">All live projects across the office. Flagged projects need attention.</p>
+
+  <!-- KPI cards -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">Live Projects</div>
+      <div class="kpi-value">12</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Flagged</div>
+      <div class="kpi-value kpi-flag">3 <span class="small">/ 12</span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Billing &gt; Tracker</div>
+      <div class="kpi-value kpi-warn">2</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Compliance Gaps</div>
+      <div class="kpi-value kpi-warn">5</div>
+    </div>
+  </div>
+
+  <!-- Project list -->
+  <div class="section-head">
+    <h2>Projects</h2>
+    <div class="filters">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">Flagged</button>
+      <button class="filter-btn">On Track</button>
+    </div>
+  </div>
+
+  <div class="projects-table">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%">Project</th>
+          <th>Stage</th>
+          <th>Lead</th>
+          <th>Fee &amp; Scope</th>
+          <th>Progress vs Billing</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="project-rows"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    Pulls from WorkflowMAXXER (setup &amp; deliverables) and CMap (programme, resourcing, billing). Compliance based on Project Setup Checklist ALAQEP-007.
+  </footer>
+</main>
+
+<script>
+const AL = {
+  KEY: 'al_projects_v1',
+  load(){
+    let raw = localStorage.getItem(this.KEY);
+    if(!raw){ this.seed(); raw = localStorage.getItem(this.KEY); }
+    return JSON.parse(raw);
+  },
+  seed(){
+    const seed = [
+      {id:'tanner-street', name:'Tanner Street Mixed-Use', client:'Bermondsey Estates Ltd', ref:'AL-2418', currentStage:3, lead:'SP', fee:186500, billed:72, trackerPct:45, daysVsPlan:8, flagged:true, complianceGaps:2, url:'project-tanner-street.html', isExample:true,
+        sector:'mixed-use', buildType:'new-build', contractType:'traditional', serviceLevel:'silver',
+        feeProposal:{ constructionValue:6500000, complexityMultiplier:1.0, complexityLabel:'Silver', programmeMonths:38, totalFee:186500, sector:'mixed-use', buildType:'new-build', contractType:'traditional', serviceLevel:'silver', capturedAt:'2026-01-14T10:00:00Z',
+          stages:[
+            {id:'preapp', label:'Pre-app', ribaStage:1, enabled:true, durationMonths:3, days:{director:1,senior:5,architect:10,assistant:5}, totalDays:21, fee:11680},
+            {id:'planning', label:'Planning', ribaStage:2, enabled:true, durationMonths:5, days:{director:3,senior:8,architect:18,assistant:10}, totalDays:39, fee:24080},
+            {id:'determination', label:'Determination', ribaStage:2, enabled:true, durationMonths:4, days:{director:1,senior:3,architect:4,assistant:2}, totalDays:10, fee:6080},
+            {id:'stage3', label:'Stage 3', ribaStage:3, enabled:true, durationMonths:4, days:{director:2,senior:6,architect:14,assistant:8}, totalDays:30, fee:17760},
+            {id:'stage4', label:'Stage 4', ribaStage:4, enabled:true, durationMonths:6, days:{director:3,senior:12,architect:24,assistant:12}, totalDays:51, fee:32160},
+            {id:'construction', label:'Construction', ribaStage:5, enabled:true, durationMonths:16, days:{director:8,senior:20,architect:40,assistant:20}, totalDays:88, fee:54080}
+          ]}},
+      {id:'hackney-wick', name:'Hackney Wick Studios', client:'Wick Lane Developments', ref:'AL-2402', currentStage:4, lead:'JM', fee:242000, billed:65, trackerPct:68, daysVsPlan:-2, flagged:false, complianceGaps:0, url:'project-hackney-wick.html', isExample:true,
+        sector:'commercial', buildType:'retrofit', contractType:'traditional', serviceLevel:'gold',
+        feeProposal:{ constructionValue:3850000, complexityMultiplier:1.2, complexityLabel:'Gold', programmeMonths:32, totalFee:242000, sector:'commercial', buildType:'retrofit', contractType:'traditional', serviceLevel:'gold', capturedAt:'2025-10-08T10:00:00Z',
+          stages:[
+            {id:'preapp', label:'Pre-app', ribaStage:1, enabled:true, durationMonths:2, days:{director:1,senior:4,architect:8,assistant:4}, totalDays:17, fee:11904},
+            {id:'planning', label:'Planning', ribaStage:2, enabled:true, durationMonths:4, days:{director:2,senior:7,architect:16,assistant:8}, totalDays:33, fee:23040},
+            {id:'determination', label:'Determination', ribaStage:2, enabled:true, durationMonths:3, days:{director:1,senior:2,architect:3,assistant:1}, totalDays:7, fee:5184},
+            {id:'stage3', label:'Stage 3', ribaStage:3, enabled:true, durationMonths:3, days:{director:2,senior:5,architect:12,assistant:6}, totalDays:25, fee:17280},
+            {id:'stage4', label:'Stage 4', ribaStage:4, enabled:true, durationMonths:5, days:{director:3,senior:11,architect:22,assistant:10}, totalDays:46, fee:31680},
+            {id:'construction', label:'Construction', ribaStage:5, enabled:true, durationMonths:15, days:{director:9,senior:22,architect:42,assistant:21}, totalDays:94, fee:64512}
+          ]}}
+    ];
+    localStorage.setItem(this.KEY, JSON.stringify(seed));
+  }
+};
+
+function escape(s){
+  if(s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderProjects(){
+  const projects = AL.load();
+  const tbody = document.getElementById('project-rows');
+  if(projects.length === 0){
+    tbody.innerHTML = '<tr><td colspan="6" style="padding:40px;text-align:center;color:var(--muted);"><strong>No projects yet.</strong> <a href="workflowmaxxer.html" style="color:var(--ink);">Start a new project in Fee Proposal &rarr;</a></td></tr>';
+    return;
+  }
+  let html = '';
+  projects.forEach(p => {
+    const tracker = p.trackerPct || 0;
+    const billed = p.billed || 0;
+    const gap = billed - tracker;
+    const flagged = gap > 15 || p.flagged;
+    let statusPill;
+    if(p.currentStage === 0 && tracker === 0) {
+      statusPill = '<span class="status-pill pill-grey">Newly created</span>';
+    } else if(flagged){
+      statusPill = '<span class="status-pill pill-red">Billing ahead</span>';
+    } else if(gap > 8){
+      statusPill = '<span class="status-pill pill-amber">Watch</span>';
+    } else {
+      statusPill = '<span class="status-pill pill-green">On track</span>';
+    }
+    const fp = p.feeProposal;
+    const totalDays = fp ? fp.stages.filter(s=>s.enabled).reduce((sum,s)=>sum+s.totalDays, 0) : 0;
+    const cvDisp = fp ? '£'+(fp.constructionValue/1000000).toFixed(2)+'m' : '—';
+    const feeDisp = '£'+((p.fee||0)/1000).toFixed(0)+'k';
+    html += `<tr onclick="window.location.href='${escape(p.url || ('tracker.html?id=' + p.id))}'">
+      <td>
+        <div class="project-name">${escape(p.name)}</div>
+        <div class="project-ref">${escape(p.ref || '')} &middot; ${escape(p.client || '')}</div>
+      </td>
+      <td><span class="stage-tag">RIBA ${p.currentStage}</span></td>
+      <td>${escape(p.lead || '—')}</td>
+      <td>
+        <div style="font-size:13px;font-weight:600;">${feeDisp}</div>
+        <div style="color:var(--muted);font-size:11px;margin-top:1px;">${fp ? totalDays + ' days &middot; ' + cvDisp + ' CV' : '<em>No fee proposal</em>'}</div>
+      </td>
+      <td class="progress-cell">
+        <div class="progress-row"><span class="lbl">Tracker</span><span>${tracker}%</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-tracker" style="width:${tracker}%"></div></div>
+        <div class="progress-row"><span class="lbl">Billed</span><span>${billed}%</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-billing" style="width:${billed}%"></div></div>
+      </td>
+      <td>${statusPill}</td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+
+  // Update KPIs
+  const kpis = document.querySelectorAll('.kpi-value');
+  const flaggedCount = projects.filter(p => p.flagged || ((p.billed || 0) - (p.trackerPct || 0)) > 15).length;
+  kpis[0].textContent = projects.length;
+  kpis[1].innerHTML = flaggedCount + ' <span class="small">/ ' + projects.length + '</span>';
+  kpis[2].textContent = flaggedCount;
+  const totalGaps = projects.reduce((sum, p) => sum + (p.complianceGaps || 0), 0);
+  kpis[3].textContent = totalGaps;
+}
+
+// Highlight new project if just created
+const params = new URLSearchParams(window.location.search);
+const newId = params.get('new');
+if(newId){
+  setTimeout(() => {
+    const projects = AL.load();
+    const newP = projects.find(p => p.id === newId);
+    if(newP){
+      // Show a banner
+      const banner = document.createElement('div');
+      banner.style.cssText = 'background:var(--green-bg);color:var(--green);padding:14px 20px;border-radius:8px;margin-bottom:20px;border-left:4px solid var(--green);font-size:14px;';
+      banner.innerHTML = `<strong>&#10003; Project created: ${escape(newP.name)}</strong> &middot; <a href="${escape(newP.url)}" style="color:var(--green);text-decoration:underline;">Open tracker</a> or <a href="briefer.html?id=${escape(newP.id)}" style="color:var(--green);text-decoration:underline;">run Stage 0/1 kick-off in Briefer &rarr;</a>`;
+      const main = document.querySelector('main');
+      main.insertBefore(banner, main.querySelector('.page-title'));
+    }
+  }, 100);
+}
+
+renderProjects();
+renderAgentsSidebar();
+
+// ============ AGENTS SIDEBAR ============
+function renderAgentsSidebar(){
+  const projects = AL.load();
+  const activeProjectName = projects.length > 0 ? projects[0].name : 'studio';
+  const sidebar = document.createElement('div');
+  sidebar.className = 'agents-sidebar';
+  sidebar.id = 'agents-sidebar';
+  sidebar.innerHTML = `
+    <button class="agents-sidebar-toggle" onclick="toggleAgentsSidebar()">&#9776;</button>
+    <div class="agents-head">
+      <h3>&#9889; AI Agents</h3>
+      <span class="agents-count">5 running</span>
+    </div>
+    <div class="agents-section-head">
+      <span>Active Agents</span>
+      <button class="scan-btn" onclick="runScan()">Scan now</button>
+    </div>
+    <div id="agents-list">
+      <div class="agent-row">
+        <div class="agent-icon email">&#9993;</div>
+        <div class="agent-body">
+          <strong>Email Scanner</strong>
+          <div class="agent-meta">Watching Gmail for project mail &middot; <span id="email-count">3</span> today</div>
+        </div>
+        <div class="agent-dot"></div>
+      </div>
+      <div class="agent-row">
+        <div class="agent-icon calendar">&#128197;</div>
+        <div class="agent-body">
+          <strong>Calendar Watcher</strong>
+          <div class="agent-meta">Tracking project meetings &middot; 2 today</div>
+        </div>
+        <div class="agent-dot"></div>
+      </div>
+      <div class="agent-row">
+        <div class="agent-icon minutes">&#9998;</div>
+        <div class="agent-body">
+          <strong>Minutes Reader</strong>
+          <div class="agent-meta">Otter / Fireflies transcripts &middot; 1 today</div>
+        </div>
+        <div class="agent-dot"></div>
+      </div>
+      <div class="agent-row">
+        <div class="agent-icon status">&#128200;</div>
+        <div class="agent-body">
+          <strong>Status Updater</strong>
+          <div class="agent-meta">CMap billing / hours / days &middot; live</div>
+        </div>
+        <div class="agent-dot"></div>
+      </div>
+      <div class="agent-row">
+        <div class="agent-icon lessons">&#9670;</div>
+        <div class="agent-body">
+          <strong>Lesson Spotter</strong>
+          <div class="agent-meta">AI flagging insights &middot; 1 pending</div>
+        </div>
+        <div class="agent-dot"></div>
+      </div>
+    </div>
+    <div class="agents-section-head" style="border-top:1px solid var(--line);margin-top:6px;">Recent Activity</div>
+    <div id="activity-list">
+      <div class="activity-row">
+        <div class="activity-icon-mini" style="background:#fce8e6;color:#a23529;">&#9993;</div>
+        <div class="activity-body-mini">
+          <div class="activity-title">Pre-app feedback from LB Southwark</div>
+          <div class="activity-context">Tanner Street &middot; 2 min ago</div>
+        </div>
+      </div>
+      <div class="activity-row">
+        <div class="activity-icon-mini" style="background:var(--green-bg);color:var(--green);">&#9998;</div>
+        <div class="activity-body-mini">
+          <div class="activity-title">Client confirmed timber cladding</div>
+          <div class="activity-context">Tanner Street &middot; 14h ago</div>
+        </div>
+      </div>
+      <div class="activity-row">
+        <div class="activity-icon-mini" style="background:var(--purple-bg, #f1ecf7);color:#6f3da6;">&#9670;</div>
+        <div class="activity-body-mini">
+          <div class="activity-title">Risk flag &mdash; billing ahead by 27pt</div>
+          <div class="activity-context">Tanner Street &middot; 2d ago</div>
+        </div>
+      </div>
+      <div class="activity-row">
+        <div class="activity-icon-mini" style="background:var(--blue-bg);color:var(--blue);">&#128197;</div>
+        <div class="activity-body-mini">
+          <div class="activity-title">Site meeting scheduled Thursday</div>
+          <div class="activity-context">Hackney Wick &middot; 1d ago</div>
+        </div>
+      </div>
+      <div class="activity-row">
+        <div class="activity-icon-mini" style="background:#fce8e6;color:#a23529;">&#9993;</div>
+        <div class="activity-body-mini">
+          <div class="activity-title">BC plans approval received</div>
+          <div class="activity-context">Hackney Wick &middot; 2d ago</div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(sidebar);
+  // Default collapsed on smaller screens
+  if(window.innerWidth < 1300) sidebar.classList.add('collapsed');
+}
+
+function toggleAgentsSidebar(){
+  document.getElementById('agents-sidebar').classList.toggle('collapsed');
+}
+
+function runScan(){
+  // Simulate scan: bump count, add an activity row
+  const btn = event.target;
+  btn.textContent = 'Scanning&hellip;';
+  btn.disabled = true;
+  setTimeout(() => {
+    const list = document.getElementById('activity-list');
+    const newRow = document.createElement('div');
+    newRow.className = 'activity-row';
+    newRow.style.background = 'var(--green-bg)';
+    newRow.innerHTML = `
+      <div class="activity-icon-mini" style="background:#fff;color:var(--green);">&#10003;</div>
+      <div class="activity-body-mini">
+        <div class="activity-title">Scan complete &mdash; no new items</div>
+        <div class="activity-context">All projects &middot; just now</div>
+      </div>`;
+    list.insertBefore(newRow, list.firstChild);
+    btn.textContent = 'Scan now';
+    btn.disabled = false;
+    setTimeout(() => newRow.style.background = '', 2000);
+  }, 1200);
+}
+</script>
+
+</body>
+</html>

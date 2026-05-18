@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Launch Guide · AL Project System</title>
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --muted:#6b6b6b;
+    --line:#e5e5e5;
+    --bg:#fafafa;
+    --green:#1a7a3e;
+    --green-bg:#e8f5ec;
+    --blue:#1c6aa3;
+    --blue-bg:#e4f0f9;
+    --amber:#b8730d;
+    --amber-bg:#fdf2e0;
+    --red:#b02a37;
+    --red-bg:#fbeaec;
+    --purple:#6f3da6;
+    --purple-bg:#f1ecf7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .site-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;}
+  .site-nav{max-width:1400px;margin:0 auto;padding:14px 40px;display:flex;align-items:center;gap:32px;}
+  .brand-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);}
+  .brand-link svg{width:32px;height:32px;}
+  .brand-text{font-weight:600;font-size:14px;letter-spacing:0.02em;line-height:1.15;}
+  .brand-text span{display:block;color:var(--muted);font-weight:400;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;margin-top:1px;}
+  .main-nav{flex:1;display:flex;gap:4px;margin-left:16px;}
+  .main-nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:6px;}
+  .main-nav a:hover{color:var(--ink);background:#f5f5f5;}
+  .user-avatar{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;}
+
+  main{max-width:920px;margin:0 auto;padding:40px;}
+  h1{font-size:32px;font-weight:600;letter-spacing:-0.02em;margin-bottom:8px;}
+  .lede{color:var(--muted);font-size:16px;margin-bottom:36px;}
+  h2{font-size:22px;font-weight:600;letter-spacing:-0.01em;margin:40px 0 14px;padding-top:28px;border-top:1px solid var(--line);}
+  h2:first-of-type{border-top:none;padding-top:0;}
+  h3{font-size:16px;font-weight:600;margin:20px 0 10px;}
+  p{margin-bottom:12px;font-size:15px;}
+  ul,ol{margin-left:22px;font-size:15px;}
+  ul li,ol li{margin-bottom:6px;}
+  a{color:var(--blue);font-weight:500;text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  .step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 26px;margin-bottom:14px;display:flex;gap:18px;align-items:flex-start;}
+  .step-num{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;}
+  .step-body{flex:1;}
+  .step-body h3{margin:0 0 6px;}
+  .step-body p{font-size:14px;margin-bottom:6px;color:var(--muted);line-height:1.55;}
+  .step-body p:last-child{margin-bottom:0;}
+  .step-body p strong{color:var(--ink);}
+  .step-body code{background:#f0f0f0;padding:1px 6px;border-radius:3px;font-family:'SF Mono','Monaco',monospace;font-size:12px;color:var(--ink);}
+
+  .file-callout{background:var(--blue-bg);color:var(--blue);padding:12px 18px;border-radius:8px;margin-top:10px;font-size:13px;font-family:'SF Mono','Monaco','Menlo',monospace;}
+  .file-callout strong{color:var(--ink);}
+
+  .big-cta{background:linear-gradient(135deg,#1a1a1a 0%,#2a2a2a 100%);color:#fff;border-radius:10px;padding:28px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:20px;}
+  .big-cta h2{color:#fff;border:none;padding:0;margin:0 0 6px;font-size:22px;}
+  .big-cta p{color:#c5c5c5;font-size:14px;margin:0;max-width:560px;}
+  .big-cta-btn{background:#fff;color:var(--ink);text-decoration:none;padding:14px 24px;border-radius:8px;font-size:14px;font-weight:600;white-space:nowrap;flex-shrink:0;}
+
+  .integration-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px;}
+  .integration-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 22px;}
+  .integration-card .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:12px;}
+  .integration-card h4{font-size:14px;font-weight:600;}
+  .integration-card p{font-size:13px;color:var(--muted);margin:0;line-height:1.55;}
+  .integration-card ul{margin-top:8px;padding-left:18px;font-size:13px;color:var(--muted);}
+  .integration-card li{margin-bottom:3px;}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:500;white-space:nowrap;}
+  .pill::before{content:"";width:5px;height:5px;border-radius:50%;display:inline-block;}
+  .pill-green{background:var(--green-bg);color:var(--green);}
+  .pill-green::before{background:var(--green);}
+  .pill-amber{background:var(--amber-bg);color:var(--amber);}
+  .pill-amber::before{background:var(--amber);}
+  .pill-purple{background:var(--purple-bg);color:var(--purple);}
+  .pill-purple::before{background:var(--purple);}
+
+  .callout{background:var(--blue-bg);color:#0d4a73;border-radius:8px;padding:14px 18px;margin:14px 0;font-size:13px;line-height:1.6;}
+  .callout strong{color:var(--blue);}
+  .callout.green{background:var(--green-bg);color:#1d5e30;}
+  .callout.green strong{color:var(--green);}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:40px 20px;}
+
+  @media (max-width:700px){
+    .integration-grid{grid-template-columns:1fr;}
+    .big-cta{flex-direction:column;align-items:flex-start;}
+    .main-nav{display:none;}
+    main{padding:24px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-nav">
+    <a href="dashboard.html" class="brand-link">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 20 80 L 50 20 L 80 80" stroke="#0a0a0a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="35" y1="55" x2="65" y2="55" stroke="#0a0a0a" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">Ackroyd Lowrie<span>Project System</span></div>
+    </a>
+    <nav class="main-nav">
+      <a href="workflowmaxxer.html">Fee Proposal</a>
+      <a href="briefer.html">Briefer</a>
+      <a href="dashboard.html">Project Management</a>
+      <a href="lessons.html">Lessons Learned</a>
+    </nav>
+    <div class="user-avatar">OL</div>
+  </div>
+</header>
+
+<main>
+
+  <h1>Launch on GitHub Pages</h1>
+  <p class="lede">Free, no monthly fee, your own URL. Five minutes from start to live URL. You don't need to write any code.</p>
+
+  <div class="big-cta">
+    <div>
+      <h2>Why GitHub Pages</h2>
+      <p>Free forever. Custom domain works (point <em>tracker.ackroydlowrie.com</em> at it). Versioned (every save is a backup). Re-deploy by dragging new files in. You already have an account.</p>
+    </div>
+    <a class="big-cta-btn" href="https://github.com/new" target="_blank">Open GitHub &rarr;</a>
+  </div>
+
+  <h2>Step-by-step (5 minutes)</h2>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h3>Create a new GitHub repository</h3>
+      <p>Click the button above (or go to <a href="https://github.com/new" target="_blank">github.com/new</a>). Repository name: <code>al-tracker</code>. <strong>Set it to Public</strong> (required for free GitHub Pages). Tick "Add a README file". Click "Create repository".</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h3>Upload all the HTML files</h3>
+      <p>On the new repo page, click the green <strong>Add file &rarr; Upload files</strong> button. Drag-and-drop ALL the HTML files from your <code>al-tracker-site</code> folder onto the upload area.</p>
+      <div class="file-callout">Files to upload: <strong>index.html, dashboard.html, workflowmaxxer.html, briefer.html, tracker.html, lessons.html, launch-guide.html, project-tanner-street.html, project-hackney-wick.html</strong></div>
+      <p>Scroll down, click the green <strong>Commit changes</strong> button.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <h3>Enable GitHub Pages</h3>
+      <p>Click <strong>Settings</strong> (top nav of the repo). In the left sidebar, click <strong>Pages</strong>.</p>
+      <p>Under "Build and deployment", set <strong>Source</strong> to <em>Deploy from a branch</em>. Branch: <strong>main</strong>. Folder: <strong>/ (root)</strong>. Click <strong>Save</strong>.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <h3>Wait 60 seconds, then check your live URL</h3>
+      <p>Refresh the Pages settings page. You'll see: <strong>"Your site is live at https://YOURUSERNAME.github.io/al-tracker/"</strong></p>
+      <p>Click it. You'll land on the Project Management dashboard. Send the URL to Jon and Sarah for reactions.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">5</div>
+    <div class="step-body">
+      <h3>(Optional) Point a real domain at it</h3>
+      <p>In the Pages settings there's a "Custom domain" field. Type <code>tracker.ackroydlowrie.com</code> (or whatever subdomain you want). Then go to your domain DNS provider (wherever ackroydlowrie.com lives) and add a <strong>CNAME record</strong> from <code>tracker</code> to <code>YOURUSERNAME.github.io</code>. Takes 10-30 min to propagate.</p>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <strong>To re-deploy after I make updates:</strong> Drag the new files into the same GitHub repo (it'll ask if you want to replace) and commit. The live URL updates within a minute. No re-doing anything else.
+  </div>
+
+  <h2>What's wired up right now</h2>
+
+  <div class="integration-grid">
+    <div class="integration-card">
+      <div class="head"><h4>Fee Proposal &rarr; Dashboard</h4><span class="pill pill-green">Working</span></div>
+      <p>Click "+ New Project", run the 4-step wizard, new project appears on Project Management with a green confirmation banner. Persists in browser localStorage.</p>
+    </div>
+    <div class="integration-card">
+      <div class="head"><h4>Briefer (stage agent)</h4><span class="pill pill-green">Working</span></div>
+      <p>Pick a project from the sidebar. Answer stage-specific questions. Save updates the project brief and feeds the tracker's Overview tab.</p>
+    </div>
+    <div class="integration-card">
+      <div class="head"><h4>Project tracker</h4><span class="pill pill-green">Working</span></div>
+      <p>Click status dots to cycle through Not Started / In Progress / Awaiting / Done. Saves immediately. Generate Stage Report builds a draft from accumulated data. Advance Stage progresses the project.</p>
+    </div>
+    <div class="integration-card">
+      <div class="head"><h4>Lessons Learned</h4><span class="pill pill-green">Working</span></div>
+      <p>Capture lessons on each project. Push them to "WorkflowMAXXER" (feeds future Fee Proposals). Cross-project Lessons Library shows everything filterable.</p>
+    </div>
+    <div class="integration-card">
+      <div class="head"><h4>Agents sidebar</h4><span class="pill pill-amber">Visible only</span></div>
+      <p>Right-hand sidebar on every page showing 5 agents (Email Scanner, Calendar Watcher, Minutes Reader, Status Updater, Lesson Spotter) and a Recent Activity feed. UI is live, real integrations come in Phase 2.</p>
+    </div>
+    <div class="integration-card">
+      <div class="head"><h4>Director Dashboard flag</h4><span class="pill pill-green">Working</span></div>
+      <p>Project Management shows red flag for projects where billing has run ahead of tracker progress by more than 15pts.</p>
+    </div>
+  </div>
+
+  <h2>Roadmap &mdash; making the agents real</h2>
+  <p>The sidebar shows agents that <em>look</em> like they're scanning email, calendar, minutes. Right now they're a visible placeholder. Here's the order to wire them up properly:</p>
+
+  <div class="integration-grid">
+    <div class="integration-card">
+      <div class="head"><h4>Email Scanner (Gmail)</h4><span class="pill pill-amber">Phase 1</span></div>
+      <p>Most pain saved. Watches studio inbox for emails referencing a project name, client, or AL ref.</p>
+      <ul>
+        <li>Client decisions &rarr; Client Tracker / CCF</li>
+        <li>Pre-app feedback &rarr; Compliance</li>
+        <li>Consultant appointments &rarr; Team</li>
+        <li>Survey deliveries &rarr; Surveys</li>
+        <li>RFIs &rarr; RFI list</li>
+      </ul>
+    </div>
+
+    <div class="integration-card">
+      <div class="head"><h4>Status Updater (CMap)</h4><span class="pill pill-amber">Phase 1</span></div>
+      <p>The data the dashboard flag depends on.</p>
+      <ul>
+        <li>Hours / spend / fee billed per project</li>
+        <li>Programme / stage / days vs plan</li>
+        <li>Billing milestones &rarr; flag billing &gt; tracker</li>
+      </ul>
+    </div>
+
+    <div class="integration-card">
+      <div class="head"><h4>Calendar Watcher</h4><span class="pill pill-purple">Phase 2</span></div>
+      <p>Live diary feed into project meetings.</p>
+      <ul>
+        <li>Upcoming project meetings &rarr; Meeting schedule</li>
+        <li>Pre-meeting brief auto-generated</li>
+      </ul>
+    </div>
+
+    <div class="integration-card">
+      <div class="head"><h4>Minutes Reader</h4><span class="pill pill-purple">Phase 2</span></div>
+      <p>Otter / Fireflies / Read AI transcripts processed by Claude.</p>
+      <ul>
+        <li>Client decisions &rarr; CCF (with quote)</li>
+        <li>Actions &rarr; Rolling agenda</li>
+        <li>Risks &rarr; Risk register</li>
+        <li>Lessons spotted &rarr; Lesson Spotter</li>
+      </ul>
+    </div>
+
+    <div class="integration-card">
+      <div class="head"><h4>Briefer agent (Claude)</h4><span class="pill pill-purple">Phase 2</span></div>
+      <p>Turn the Briefer into a real conversational agent.</p>
+      <ul>
+        <li>Stage-specific questions</li>
+        <li>AL house knowledge in prompt</li>
+        <li>Past lessons baked in</li>
+      </ul>
+    </div>
+
+    <div class="integration-card">
+      <div class="head"><h4>Stage Report generator</h4><span class="pill pill-purple">Phase 3</span></div>
+      <p>One-click Stage 0/1, 2, 3 reports.</p>
+      <ul>
+        <li>AI compiles draft from tracker data</li>
+        <li>Architect reviews / edits</li>
+        <li>Export to Word, issue to client</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>What I'd do tomorrow</h2>
+  <ol>
+    <li>Deploy to GitHub Pages following the steps above. Send the URL around for reactions.</li>
+    <li>Use the system live for a week on Tanner Street + Hackney Wick. See what works, what doesn't.</li>
+    <li>Decide if it's worth investing in real backend (Supabase + custom build, or hand it to a developer to wire the Gmail/CMap integrations).</li>
+    <li>Either way: the Lessons Library concept can run on this prototype and start saving you money on fee proposals immediately.</li>
+  </ol>
+
+  <footer>
+    AL Project System &middot; This guide and the whole site are static HTML, hosted free on GitHub Pages &middot; Re-deploy by uploading new files
+  </footer>
+</main>
+
+</body>
+</html>
